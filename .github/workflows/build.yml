@@ -20,6 +20,8 @@ jobs:
         run: mkdir -p ~/.android && cp ci/debug.keystore ~/.android/debug.keystore
       - run: npm install
       - run: npx cap add android
+      - name: App icon
+        run: cp -r icons/res/* android/app/src/main/res/
       - run: npx cap sync android
       - name: Build APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
