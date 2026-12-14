@@ -802,6 +802,74 @@ html,body{background:var(--noise),var(--concrete)}
 .mdet{padding-bottom:110px!important}
 .mdet-cta{position:fixed;left:0;right:0;bottom:0;z-index:150;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:rgba(251,251,248,.97);border-top:1px solid var(--rule2);box-shadow:0 -6px 20px rgba(0,0,0,.08)}
 .mdet-cta .lock-box{padding:10px}.mdet-cta .lock-box .hint{display:none}
+/* ===================== ТЕМА «НОЧНОЙ СТАДИОН» ===================== */
+html[data-theme=night]{
+  --concrete:#0A1711;--chalk:#11241A;--paper2:#152B20;--paper3:#1B3528;
+  --ink:#EEF4EF;--ink2:#B3C4B9;--ink3:#82978B;--rule:#203A2C;--rule2:#2D4B3B;
+  --pitch:#2FA864;--pitch2:#1E6A42;--flood:#F2C230;--floodsoft:rgba(242,194,48,.13);--kit:#EB5A50;--sky:#58A0E8;
+  --green:#3CC173;--amber:#E5AC2E;--noise:none;
+  color-scheme:dark}
+html[data-theme=night] body{background:
+  radial-gradient(1100px 520px at 78% -12%,rgba(242,194,48,.09),transparent 62%),
+  radial-gradient(900px 520px at 18% -8%,rgba(47,168,100,.20),transparent 60%),
+  linear-gradient(180deg,#0C1D15 0%,#08130D 100%) fixed;background-color:#08130D}
+html[data-theme=night] .top{background:rgba(9,22,15,.82)!important;backdrop-filter:blur(10px);border-bottom:1px solid rgba(242,194,48,.25)!important}
+html[data-theme=night] .top h1{color:#fff;text-shadow:0 6px 24px rgba(0,0,0,.5)}
+html[data-theme=night] .panel{background:linear-gradient(180deg,#13281D 0%,#0F2017 100%);border:1px solid #213C2E;border-radius:12px;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px -26px rgba(0,0,0,.9)}
+html[data-theme=night] .ph{border-bottom:1px solid #213C2E;background:linear-gradient(90deg,rgba(242,194,48,.07),transparent 40%)}
+html[data-theme=night] .ph h3{color:#fff;letter-spacing:.01em}
+html[data-theme=night] .tbl th{background:#10221A;border-bottom:1px solid #2D4B3B;color:#8FA598}
+html[data-theme=night] .tbl tbody tr:hover{background:rgba(255,255,255,.035)}
+html[data-theme=night] .tbl tr.me td{background:rgba(242,194,48,.12)}
+html[data-theme=night] .tbl tr.sel td{background:rgba(88,160,232,.16)}
+html[data-theme=night] .btn{background:#17302A;background:linear-gradient(180deg,#1A3428,#142A20);border-color:#2D4B3B;color:#EEF4EF;border-radius:8px}
+html[data-theme=night] .btn:hover{border-color:#4A6E5A;background:#1C392C}
+html[data-theme=night] .btn-primary{background:linear-gradient(180deg,#F6CE4A,#E9B824);border-color:#E9B824;color:#1B1404;box-shadow:0 8px 20px -10px rgba(242,194,48,.7)}
+html[data-theme=night] .btn-primary:hover{background:linear-gradient(180deg,#FFD95C,#F2C230);border-color:#F2C230}
+html[data-theme=night] .btn-ghost{background:transparent;border-color:transparent}
+html[data-theme=night] .btn-ghost:hover{background:rgba(255,255,255,.06)}
+html[data-theme=night] .chip{background:#142A20;border-color:#2D4B3B;color:#B3C4B9;border-radius:16px}
+html[data-theme=night] .chip.on{background:var(--flood);border-color:var(--flood);color:#1B1404}
+html[data-theme=night] .modal{background:#11241A;border-top:4px solid var(--flood);border-radius:14px;box-shadow:0 40px 90px rgba(0,0,0,.6)}
+html[data-theme=night] .mback{background:rgba(3,10,6,.72);backdrop-filter:blur(4px)}
+html[data-theme=night] .m-f{background:#0E1E16}
+html[data-theme=night] .statbar,html[data-theme=night] .ib,html[data-theme=night] .nxt{background:rgba(20,42,32,.85);border-color:#2D4B3B;color:var(--ink)}
+html[data-theme=night] .ib:hover{background:#1C392C;color:#fff}
+html[data-theme=night] .statbar>div+div{border-left-color:#2D4B3B!important}
+html[data-theme=night] .side{box-shadow:inset -1px 0 0 rgba(242,194,48,.18)}
+html[data-theme=night] .diff-c{background:#142A20;border-color:#2D4B3B;color:var(--ink)}
+html[data-theme=night] .diff-c.on{background:rgba(47,168,100,.18);border-color:var(--pitch);box-shadow:inset 0 0 0 1px var(--pitch)}
+html[data-theme=night] .mbar,html[data-theme=night] .mdet-cta{background:rgba(9,22,15,.95);border-top-color:#2D4B3B}
+html[data-theme=night] input,html[data-theme=night] select,html[data-theme=night] .promo-in{background:#0E1E16!important;border-color:#2D4B3B!important;color:var(--ink)}
+html[data-theme=night] .toast{background:#0E1E16;color:#fff;border:1px solid #2D4B3B}
+html[data-theme=night] ::-webkit-scrollbar-thumb{background:#2D4B3B;border-color:#0A1711}
+html[data-theme=night] .lock-box,html[data-theme=night] .pick-coins{background:rgba(242,194,48,.10);border-color:rgba(242,194,48,.4)}
+html[data-theme=night] .coins b,html[data-theme=night] .coin-big b{color:#F2C230}
+html[data-theme=night] .shop-tabs{background:#0E1E16}
+html[data-theme=night] .shop-c{background:#13281D;border-color:#213C2E!important}
+html[data-theme=night] .inv-row svg{background:#1B3528}
+html[data-theme=night] .coin-h,html[data-theme=night] .shop-h{background:linear-gradient(120deg,#3a2c08,#1a1405);color:#fff}
+html[data-theme=night] .coin-h h2,html[data-theme=night] .shop-h h2{color:#fff}
+html[data-theme=night] .coin-h .eyebrow,html[data-theme=night] .shop-h .eyebrow{color:#F2C230!important}
+html[data-theme=night] .tp-card{background:#13281D;border-color:#213C2E}
+html[data-theme=night] .tp-card.on{background:#1A3428;border-color:var(--flood)}
+html[data-theme=night] .lg-card{background:#13281D;border-color:#213C2E}
+html[data-theme=night] .sens-row.me{background:rgba(242,194,48,.12)}
+html[data-theme=night] .av-btn{background:#142A20;border-color:#2D4B3B;color:var(--ink2)}
+
+html[data-theme=night] .slot .rl{background:#08130D;color:#F2C230;box-shadow:0 0 0 1px rgba(242,194,48,.35)}
+html[data-theme=night] .slot.oop .rl{background:var(--kit);color:#fff}
+html[data-theme=night] .ha.h,html[data-theme=night] .rf .s,html[data-theme=night] .om .s{background:#08130D;color:#F2C230;border:1px solid #2D4B3B}
+html[data-theme=night] .tabs{border-color:#2D4B3B;border-radius:10px}
+html[data-theme=night] .tabs button{background:#142A20;color:var(--ink2)}
+html[data-theme=night] .tabs button.on,html[data-theme=night] .nt-tabs button.on,html[data-theme=night] .cp-pos button.on{background:var(--flood);border-color:var(--flood);color:#1B1404}
+html[data-theme=night] .slots-h{background:#08130D;color:#fff}
+html[data-theme=night] .stat .bar i:first-child{background:var(--flood)}
+/* боковое меню: ночная версия цвета клуба */
+html[data-theme=night] .side{background:
+  linear-gradient(180deg,color-mix(in srgb,var(--club) 55%,#06100B) 0%,color-mix(in srgb,var(--club) 22%,#06100B) 55%,#06100B 100%)!important}
+html[data-theme=night] .side::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 34px,transparent 34px 68px)}
+html[data-theme=night] .nav button.on,html[data-theme=night] .nav a.on{background:rgba(242,194,48,.14)!important;color:#fff;box-shadow:inset 3px 0 0 var(--flood)}
 </style>
 </head>
 <body>
@@ -2910,6 +2978,7 @@ function vSensSeason(nd){const L=(G.sens||[]).filter(s=>s.season===G.season);if(
   return`<div class="ph rv" style="--d:${nd(0)}s;border:0;padding:24px 2px 10px"><h3>Сенсации сезона ${helpQ('sens')}</h3><span class="hint">Игроки этих команд выросли в рейтинге</span></div>
   <div class="panel rv" style="--d:${nd(.4)}s">${L.map(s=>`<div class="sens-row ${s.t===G.my?'me':''}">${s.t!=null?crest(T(s.t),30):crest({id:'sn'+hashN(s.nat),name:s.nat,color:(NAT_INFO[s.nat]||{}).color||'#555'},30)}<div style="flex:1;min-width:0">${esc(s.why)}</div><span class="sens-amt">+${s.amt}</span><span class="hint">${s.n} игр.</span></div>`).join('')}</div>`;}
 /* ---------- настройки и сложность ---------- */
+function applyTheme(){try{document.documentElement.dataset.theme=(getSet().theme||'night');}catch(e){}}
 function getSet(){try{return Object.assign({speed:1,var:true},JSON.parse(localStorage.getItem('sfm_set')||'{}'));}catch(e){return{speed:1,var:true};}}
 function setSet(k,v){const s=getSet();s[k]=v;try{localStorage.setItem('sfm_set',JSON.stringify(s));}catch(e){}}
 function prefSpeed(){const v=+getSet().speed;return[1,2,4].includes(v)?v:1;}
@@ -2925,6 +2994,7 @@ function openSettings(){const s=getSet();const inG=!!(G&&UI.view!=='menu'&&UI.vi
   <div class="m-b set-b">
   ${inG?`<div class="set-sec"><h4>Сложность этой карьеры</h4>${diffChips(G.diff||'normal','setDiff')}<div class="hint">Влияет на доверие руководства и доходы. Стартовый бюджет уже не изменится.</div></div>`:''}
   <div class="set-sec"><h4>Скорость матча по умолчанию</h4><div class="set-row">${[[1,'1×, матч около минуты'],[2,'2×'],[4,'4×, быстро']].map(([v,t])=>`<span class="chip ${s.speed==v?'on':''}" onclick="setSet('speed',${v});openSettings()">${t}</span>`).join('')}</div></div>
+  <div class="set-sec"><h4>Оформление</h4><div class="set-row">${[['night','Ночной стадион'],['light','Светлая']].map(([k,t])=>`<span class="chip ${(s.theme||'night')===k?'on':''}" onclick="setSet('theme','${k}');applyTheme();openSettings()">${t}</span>`).join('')}</div></div>
   <div class="set-sec"><h4>Правила</h4><div class="set-row"><span class="chip ${s.var?'on':''}" onclick="setSet('var',${!s.var});openSettings()">VAR: ${s.var?'включён':'выключен'}</span>
     <span class="chip ${xmasOn()?'on':''}" onclick="toggleXmas();openSettings()">Новогодние шапки: ${xmasOn()?'включены':'выключены'}</span></div></div>
   ${isDev()?`<div class="set-sec"><h4>Разработчик</h4><div class="set-row"><span class="chip" onclick="openDev()">Открыть панель разработчика</span></div></div>`:''}
@@ -3853,7 +3923,7 @@ function vNTSeason(){if(!ntOver())return`<div class="panel"><div class="pb hint"
   <div class="panel rv" style="--d:${nd(.3)}s;margin-top:18px"><div class="pb" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><div><b>Межсезонье</b><div class="hint">Рейтинги обновятся с учётом возраста, ветераны могут уйти, в сборную придут новички. Впереди год ${nxt}.</div></div>
   <button class="btn btn-primary" onclick="ntNewSeason()">Начать ${ntYear(G.season+1)} год</button></div></div></div>`;}
 
-render();migrateOld().then(()=>{if(UI.view==='menu')render();});
+applyTheme();render();migrateOld().then(()=>{if(UI.view==='menu')render();});
 (function(){const C=window.Capacitor;if(!C||!C.Plugins||!C.Plugins.App)return;
   C.Plugins.App.addListener('backButton',()=>{
     if(document.querySelector('#modal .mback')){closeModal();return;}
