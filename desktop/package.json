@@ -1,0 +1,21 @@
+{
+  "name": "elite-pitch",
+  "productName": "Elite Pitch",
+  "version": "1.0.0",
+  "description": "Elite Pitch — футбольный менеджер",
+  "author": "Ramzan",
+  "main": "main.js",
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.sfm.footballmanager",
+    "productName": "Elite Pitch",
+    "files": ["main.js", "app/**"],
+    "directories": { "output": "dist" },
+    "win": { "target": ["portable", "nsis"], "icon": "icon.png" },
+    "portable": { "artifactName": "ElitePitch-portable.exe" },
+    "nsis": { "artifactName": "ElitePitch-Setup.exe", "oneClick": false, "allowToChangeInstallationDirectory": true, "shortcutName": "Elite Pitch" }
+  }
+}

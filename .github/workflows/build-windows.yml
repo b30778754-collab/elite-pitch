@@ -1,0 +1,28 @@
+name: Build Windows
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  win:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Copy game
+        shell: bash
+        run: mkdir -p desktop/app && cp www/index.html desktop/app/index.html
+      - name: Install
+        working-directory: desktop
+        run: npm install
+      - name: Build exe
+        working-directory: desktop
+        run: npx electron-builder --win --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ElitePitch-Windows
+          path: |
+            desktop/dist/ElitePitch-portable.exe
+            desktop/dist/ElitePitch-Setup.exe
