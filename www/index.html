@@ -870,6 +870,31 @@ html[data-theme=night] .side{background:
   linear-gradient(180deg,color-mix(in srgb,var(--club) 55%,#06100B) 0%,color-mix(in srgb,var(--club) 22%,#06100B) 55%,#06100B 100%)!important}
 html[data-theme=night] .side::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 34px,transparent 34px 68px)}
 html[data-theme=night] .nav button.on,html[data-theme=night] .nav a.on{background:rgba(242,194,48,.14)!important;color:#fff;box-shadow:inset 3px 0 0 var(--flood)}
+
+.tc-wrap{position:relative;overflow:hidden;padding:26px 20px 24px;text-align:center;background:radial-gradient(ellipse at 50% 30%,#1E4A33,#0B1A12 70%);border-radius:12px;color:#fff;min-height:460px}
+.tc-rays{position:absolute;left:50%;top:150px;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(rgba(242,194,48,.16) 0 8deg,transparent 8deg 22deg);animation:tcSpin 18s linear infinite;opacity:0;animation-name:tcSpin,tcIn;animation-duration:18s,.6s;animation-delay:0s,1.1s;animation-fill-mode:none,forwards}
+.tc-stage{position:relative;height:270px;display:flex;justify-content:center;overflow:hidden;-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent)}
+.tc-svg{height:300px;overflow:visible}
+.tc-arm,.tc-cup{transform-box:view-box}
+.tc-svg{animation:tcRise 1.2s cubic-bezier(.2,.9,.25,1.15) both}
+.tc-svg .tc-cup{transform-origin:100px 190px;animation:tcLift 1.6s 1.15s ease-in-out infinite alternate}
+.tc-svg .tc-arm{animation:tcLift 1.6s 1.15s ease-in-out infinite alternate}
+.tc-cup{filter:drop-shadow(0 0 18px rgba(242,194,48,.55))}
+.tc-txt{position:relative;animation:tcIn .5s 1s both}
+.tc-txt h2{font-family:var(--cond);font-size:38px;line-height:1;margin:6px 0 10px}
+.tc-club{display:inline-flex;gap:10px;align-items:center;font-size:17px}
+.tc-conf{position:absolute;inset:0;pointer-events:none}
+.tc-conf i{position:absolute;top:-14px;width:8px;height:13px;border-radius:2px;opacity:0;animation:tcFall 2.6s var(--d) ease-in forwards}
+@keyframes tcRise{from{transform:translateY(260px)}to{transform:none}}
+@keyframes tcLift{from{transform:translateY(0)}to{transform:translateY(-12px) rotate(-1.5deg)}}
+@keyframes tcSpin{to{transform:rotate(360deg)}}
+@keyframes tcIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes tcFall{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:.9;transform:translate(var(--x),520px) rotate(var(--r))}}
+@media (prefers-reduced-motion:reduce){.tc-svg,.tc-svg *,.tc-rays,.tc-conf i,.tc-txt{animation:none!important;opacity:1}}
+html[data-theme=night] .tie{background:#10231A;border-color:var(--rule2)}
+html[data-theme=night] .tie .tr.mine{background:rgba(242,194,48,.14)}
+html[data-theme=night] .tie .tl{border-color:var(--rule2)}
+html[data-theme=night] .fx.cupfx{background:#13281D}
 </style>
 </head>
 <body>
@@ -1536,7 +1561,7 @@ function seasonEnd(){
         {k:'Золотая перчатка',id:glove&&glove.id,d:glove?`${G.L[lid].tbl[bestDef.id].ga} пропущенных за сезон`:''},
         {k:'Лучший тренер',team:st[0].id,d:`${st[0].pts} очков, ${st[0].w} побед`}]};
   G.history.push({label:seasonLabel(),lg:LG(lid).name,champ:T(st[0].id).name,pos,pts:G.L[lid].tbl[G.my].pts,top:boot?`${boot.name} (${boot.goals})`:'',bdo:bdo[0]?P(bdo[0].id).name:''});
-  if(pos===1){G.trophies.push(`Чемпион: ${LG(lid).name} ${seasonLabel()}`);coinTrophy('lg:'+lid,`${LG(lid).name}, ${LG(lid).country}`);}
+  if(pos===1){addTrophy(`Чемпион: ${LG(lid).name} ${seasonLabel()}`);coinTrophy('lg:'+lid,`${LG(lid).name}, ${LG(lid).country}`);}
   const mv=moves.find(x=>x.down.includes(G.my)||x.up.includes(G.my));
   if(mv)news(mv.up.includes(G.my)?`Клуб вышел в ${LG(mv.top).name}!`:`Клуб вылетел в ${LG(mv.sub).name}`);
   news(pos===1?`Чемпионы сезона ${seasonLabel()}!`:`Сезон ${seasonLabel()} завершён на ${pos} месте`);
@@ -2221,7 +2246,7 @@ function finishCupDay(k,games,mine,snap,noAuto){const md=G.cmd[k];
         if(t.a===G.my||t.b===G.my){const nx={po:'r16',r16:'qf',qf:'sf',sf:'f'}[md.s];if(t.w===G.my){const pz=CUPS[cid].prize[nx]||0;G.budget=+(G.budget+pz).toFixed(2);news(`${CUPS[cid].name}: клуб прошёл в ${STAGE_RU[nx]}${pz?`, призовые ${money(pz)}`:''}`);}else news(`${CUPS[cid].name}: клуб выбыл на стадии «${STAGE_RU[md.s]}»`);}}}
     else if(fx.fin){const f=fx.fin;f.hg=m.hg;f.ag=m.ag;f.done=true;if(m.hg!==m.ag)f.w=m.hg>m.ag?f.a:f.b;else{f.w=penWinner(f.a,f.b);f.pen=1;}
       C.winner=f.w;C.runner=f.w===f.a?f.b:f.a;news(`${T(C.winner).name} выиграл турнир «${CUPS[cid].name}»`);
-      if(C.winner===G.my){G.budget=+(G.budget+CUPS[cid].prize.champ).toFixed(2);G.trophies.push(`${CUPS[cid].name} ${seasonLabel()}`);coinTrophy('cup:'+cid,CUPS[cid].name);}}}
+      if(C.winner===G.my){G.budget=+(G.budget+CUPS[cid].prize.champ).toFixed(2);addTrophy(`${CUPS[cid].name} ${seasonLabel()}`);coinTrophy('cup:'+cid,CUPS[cid].name);}}}
   md.done=true;
   if(mine){const{cid,fx,m}=mine;const isH=m.hId===G.my;G.last=buildLast(m,rateMatch(m),{comp:cid,label:mdLabel(md)});
     if(fx.tie&&fx.leg===2){const t=fx.tie;G.last.agg=`По сумме двух матчей ${t.agg[0]}:${t.agg[1]}${t.pen?', серия пенальти':''}. Дальше проходит ${T(t.w).name}.`;}
@@ -2656,7 +2681,7 @@ function finishDCRound(cid,games,mine,snap,label){const C=G.dc[cid],D=DCM[cid],R
     if(t.a===G.my||t.b===G.my){const lgF=LG(T(G.my).league);if(t.w===G.my){const pz=+(D.pz*(C.cur+1)*.5).toFixed(3);G.budget=+(G.budget+pz).toFixed(3);news(`${D.short}: команда проходит дальше (${rName(Rd.n)}), призовые ${money(pz)}`);}
       else news(`${D.short}: команда выбыла (${rName(Rd.n)})`);}}
   if(Rd.n===1){const t=Rd.ties[0];C.winner=t.w;C.runner=t.w===t.a?t.b:t.a;news(`${T(t.w).name} выиграл ${D.name}`);
-    if(t.w===G.my){G.budget=+(G.budget+D.pz*3).toFixed(3);G.trophies.push(`${D.name} ${seasonLabel()}`);coinTrophy('dc:'+cid,D.name);G.trust=clamp((G.trust==null?100:G.trust)+15,0,100);}}
+    if(t.w===G.my){G.budget=+(G.budget+D.pz*3).toFixed(3);addTrophy(`${D.name} ${seasonLabel()}`);coinTrophy('dc:'+cid,D.name);G.trust=clamp((G.trust==null?100:G.trust)+15,0,100);}}
   C.cur++;
   if(mine){const m=mine.m;G.last=buildLast(m,rateMatch(m),{title:label,dc:cid});const t=mine.tie;
     G.last.agg=t.pen?`Ничья в основное время, в серии пенальти сильнее ${T(t.w).name}.`:'';if(Rd.n===1&&t.w===G.my)G.last.agg+=(G.last.agg?' ':'')+'Кубок ваш!';
@@ -2876,7 +2901,7 @@ function cwcFinishDay(games,mine,snap,label,noAuto){const C=G.cwc,st=C.st,s=CWC_
       if(myG){const pz=mg>og?CWC_PR.win:mg===og?CWC_PR.draw:0;if(pz)G.budget=+(G.budget+pz).toFixed(2);}}
     else{const t=g.ko;t.hg=m.hg;t.ag=m.ag;if(m.hg!==m.ag)t.w=m.hg>m.ag?t.a:t.b;else{t.w=penWinner(t.a,t.b);t.pen=1;}
       if(s==='f'){C.winner=t.w;C.runner=t.w===t.a?t.b:t.a;news(`«${T(t.w).name}» — победитель Клубного чемпионата мира ${C.y}!`);
-        try{sensCwc();}catch(e){}if(t.w===G.my){G.budget=+(G.budget+CWC_PR.champ).toFixed(2);G.trophies.push(`Клубный чемпионат мира ${C.y}`);coinTrophy('cwc:1','Клубный чемпионат мира');G.trust=clamp((G.trust==null?100:G.trust)+20,0,100);}
+        try{sensCwc();}catch(e){}if(t.w===G.my){G.budget=+(G.budget+CWC_PR.champ).toFixed(2);addTrophy(`Клубный чемпионат мира ${C.y}`);coinTrophy('cwc:1','Клубный чемпионат мира');G.trust=clamp((G.trust==null?100:G.trust)+20,0,100);}
         else if(t.a===G.my||t.b===G.my)G.budget=+(G.budget+CWC_PR.f).toFixed(2);}
       else if((t.a===G.my||t.b===G.my)){const nx={r16:'qf',qf:'sf',sf:'f'}[s];if(t.w===G.my){if(nx!=='f'){G.budget=+(G.budget+CWC_PR[nx]).toFixed(2);}news(`Клубный ЧМ: команда проходит в ${CWC_RU[nx]}`);}else news(`Клубный ЧМ: команда выбыла (${CWC_RU[s]})`);}}}
   if(st===2&&C.teams.includes(G.my)){const gi=C.groups.findIndex(g=>g.includes(G.my));const pos=cwcGrpStand(gi).findIndex(r=>r.id===G.my);
@@ -3069,6 +3094,26 @@ function coinPopup(){const a=accGet();if(!a.pend.length)return false;const L=a.p
   <div class="m-b"><div class="coin-big">${coinIc(64)}<b>+${L.reduce((s,x)=>s+x.r,0)}</b></div>${L.map(x=>`<div class="kv"><span>${esc(x.name)}</span><b>+${x.r}</b></div>`).join('')}
   <div class="hint" style="margin-top:10px">Монеты даются один раз за каждый турнир, который вы впервые выиграли в этом аккаунте. Сейчас у вас ${a.coins} монет.</div></div>
   <div class="m-f"><button class="btn btn-primary" onclick="closeModal()">Забрать</button></div>`);return true;}
+
+/* --- празднование трофея --- */
+function addTrophy(name){G.trophies.push(name);(G.celeb=G.celeb||[]).push(name);setTimeout(()=>{try{nextPopup();}catch(e){}},450);}
+function trophyKind(n){if(/чемпионат мира|Чемпионат мира/.test(n)&&!/Клубный/.test(n))return'wc';if(/Лига чемпионов|Лига Европы|Клубный|Азиатская лига/.test(n))return'big';if(/^Чемпион:/.test(n))return'plate';return'cup';}
+function trophySVG(kind,club){const g=`<defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#B9860F"/><stop offset=".35" stop-color="#FFE48A"/><stop offset=".55" stop-color="#F2C230"/><stop offset="1" stop-color="#9C6E08"/></linearGradient><linearGradient id="ts" x1="0" x2="1"><stop offset="0" stop-color="#8FA0A8"/><stop offset=".4" stop-color="#F4F8FA"/><stop offset="1" stop-color="#7C8C94"/></linearGradient></defs>`;
+  let body;
+  if(kind==='big')body=`<path d="M70 40h60c0 50-8 78-30 88-22-10-30-38-30-88z" fill="url(#ts)"/><path d="M70 48C30 40 24 98 72 104" fill="none" stroke="url(#ts)" stroke-width="9" stroke-linecap="round"/><path d="M130 48c40-8 46 50-2 56" fill="none" stroke="url(#ts)" stroke-width="9" stroke-linecap="round"/><rect x="92" y="126" width="16" height="22" fill="url(#ts)"/><path d="M76 148h48l6 18H70z" fill="url(#ts)"/>`;
+  else if(kind==='wc')body=`<circle cx="100" cy="58" r="30" fill="url(#tg)"/><path d="M76 66c4 18 14 30 16 52h16c2-22 12-34 16-52-8 14-40 14-48 0z" fill="url(#tg)"/><path d="M84 52c10-8 22-8 32 0M80 66c14 6 26 6 40 0" stroke="#9C6E08" stroke-width="3" fill="none" opacity=".6"/><rect x="86" y="118" width="28" height="12" fill="#1F7A45"/><path d="M82 130h36l4 36H78z" fill="url(#tg)"/>`;
+  else if(kind==='plate')body=`<path d="M64 46h72v28c0 34-16 54-36 60-20-6-36-26-36-60z" fill="url(#tg)"/><path d="M64 54C40 54 40 92 68 94M136 54c24 0 24 38-4 40" fill="none" stroke="url(#tg)" stroke-width="8" stroke-linecap="round"/><rect x="92" y="132" width="16" height="16" fill="url(#tg)"/><path d="M76 148h48l6 18H70z" fill="url(#tg)"/><rect x="80" y="152" width="40" height="8" fill="${club}"/>`;
+  else body=`<path d="M66 38h68c0 46-12 74-34 84-22-10-34-38-34-84z" fill="url(#tg)"/><path d="M66 48C42 48 42 88 72 92M134 48c24 0 24 40-6 44" fill="none" stroke="url(#tg)" stroke-width="8" stroke-linecap="round"/><rect x="92" y="120" width="16" height="26" fill="url(#tg)"/><path d="M76 146h48l6 20H70z" fill="url(#tg)"/><rect x="80" y="152" width="40" height="7" fill="${club}"/>`;
+  return `<svg viewBox="0 0 200 330" class="tc-svg">${g}<g class="tc-cup">${body}<path d="M84 50c-2 20 2 40 10 54" stroke="#fff" stroke-width="5" fill="none" opacity=".45" stroke-linecap="round"/></g>
+  <g class="tc-arm"><path d="M78 196h44l8 140H70z" fill="${club}"/><path d="M78 196h44l1 16H77z" fill="rgba(0,0,0,.22)"/>
+  <path d="M74 168c0-8 6-12 12-12h28c8 0 12 5 12 12v26c0 6-4 9-10 9H84c-6 0-10-4-10-10z" fill="#E0A97E"/>
+  <path d="M76 172h48M76 181h48M76 190h46" stroke="#B57C54" stroke-width="2.4" stroke-linecap="round"/><path d="M124 168c8 2 10 10 4 16" fill="#D69A6E" stroke="#B57C54" stroke-width="2"/></g></svg>`;}
+function celebPopup(){if(!G.celeb||!G.celeb.length)return false;const name=G.celeb.shift();const t=T(G.my)||{};const club=(t.color||'#1F7A45');const kind=trophyKind(name);
+  const conf=Array.from({length:46},(_,i)=>`<i style="left:${(i*37)%100}%;--x:${((i*53)%60)-30}px;--d:${(i%9)*.12+.9}s;--r:${(i*71)%360}deg;background:${['#F2C230','#fff',club,'#58A0E8','#EB5A50'][i%5]}"></i>`).join('');
+  modal(`<div class="tc-wrap"><div class="tc-rays"></div><div class="tc-conf">${conf}</div>
+   <div class="tc-stage">${trophySVG(kind,club)}</div>
+   <div class="tc-txt"><div class="eyebrow" style="color:var(--flood)">Трофей завоёван</div><h2>${esc(name.replace(/^Чемпион: /,''))}</h2><div class="tc-club">${t.id!=null?crest(t,30):''}<b>${esc(t.name||'')}</b></div>
+   <div><button class="btn btn-primary" style="margin-top:18px;min-width:160px" onclick="closeModal()">Ура!</button></div></div></div>`);return true;}
 /* --- промокоды --- */
 const PROMO={SFM2026:{c:150,d:'Подарок к запуску'},BISHKEK:{c:100,d:'Привет из Бишкека'},GOLDENBALL:{c:250,d:'Золотой мяч'},KYRGYZSTAN:{c:120,d:'Вперёд, Кыргызстан!'},
   REALMADRID:{t:'Реал Мадрид'},BARCA:{t:'Барселона'},CITIZENS:{t:'Манчестер Сити'},SELECAO:{t:'Бразилия',nt:1},LUCKY:{r:1},PENALTY:{r:1}};
@@ -3279,7 +3324,7 @@ function vStaff(){return`<div class="panel" style="margin-top:16px"><div class="
   ${STAFF_ORDER.map(k=>{const s=staffOf(k),role=Object.values(STAFF).find(x=>x[0]===k)[1];const p=s&&W.players[s.pid]?P(s.pid):null;
     return`<div class="ret-row">${p?face(p,40):'<div class="staff-empty"></div>'}<div style="min-width:0;flex:1"><div style="font-weight:700">${role}</div><div class="hint">${s?`${esc(s.name)}: ${staffB(k,s.b)}${s.wage?`, ${money(s.wage)} в год`:''}`:'Свободно. Когда ваш игрок завершит карьеру, его можно будет взять сюда.'}</div></div>${s?`<button class="btn btn-sm btn-ghost" onclick="fireStaff('${k}')">Уволить</button>`:''}</div>`;}).join('')}</div>`;}
 function nextPopup(){if(!G||UI.view!=='game'||document.querySelector('#modal .mback'))return;if(G.trust!=null&&G.trust<=0)return;
-  if(G.jan&&!G.jan.seen)return;coinPopup()||fortPopup()||showRetOffer()||ctPopup()||offerPopup();}
+  if(G.jan&&!G.jan.seen)return;celebPopup()||coinPopup()||fortPopup()||showRetOffer()||ctPopup()||offerPopup();}
 
 /* ======================================================================
    ПЕНАЛЬТИ: БЬЁТЕ САМИ ИЛИ ЛОВИТЕ САМИ (стиль FC)
@@ -3760,7 +3805,7 @@ function ntFinishDay(games,mine,label){const d=G.days[G.day];
     if(g.g){g.fx.p=1;g.fx.hg=m.hg;g.fx.ag=m.ag;g.fx.sc=m.ev.filter(e=>e.type==='goal').map(e=>[e.min,e.side,P(e.pid).name]);applyResult(g.g.tbl,g.fx.h,g.fx.a,m.hg,m.ag);}
     else{const t=g.tie;t.hg=m.hg;t.ag=m.ag;t.done=1;if(m.hg!==m.ag)t.w=m.hg>m.ag?t.a:t.b;else{t.w=penWinner(t.a,t.b);t.pen=1;}const lo=t.w===t.a?t.b:t.a;tr.out[lo]=NSTG[g.st];
       if(tr.paths){if(t.a===G.my||t.b===G.my)news(t.w===G.my?(g.st==='f'?`${T(G.my).name} выигрывает решающий матч: ${tr.short}`:`${T(G.my).name} проходит дальше в стыках`):`${T(G.my).name} проигрывает в стыках`);}
-      else if(g.st==='f'){tr.winner=t.w;tr.runner=lo;news(`${T(t.w).name} выигрывает турнир: ${tr.name}`);if(t.w===G.my){G.trophies.push(tr.name);coinTrophy('nt:'+g.tid,tr.name.replace(/ \d{4}$/,''));}try{sensNTTour(tr);}catch(e){console.error(e);}}
+      else if(g.st==='f'){tr.winner=t.w;tr.runner=lo;news(`${T(t.w).name} выигрывает турнир: ${tr.name}`);if(t.w===G.my){addTrophy(tr.name);coinTrophy('nt:'+g.tid,tr.name.replace(/ \d{4}$/,''));}try{sensNTTour(tr);}catch(e){console.error(e);}}
       else if(t.a===G.my||t.b===G.my)news(t.w===G.my?`${T(G.my).name} проходит дальше: ${NSTG[g.st]} пройден`:`${T(G.my).name} выбывает на стадии «${NSTG[g.st]}»`);}}
   const busy=new Set();for(const g of games){busy.add(g.fx.h);busy.add(g.fx.a);}
   for(const t of W.teams)for(const pid of t.squad){const p=P(pid);p.fit=Math.min(100,p.fit+(busy.has(t.id)?.45*(100-p.fit)+rnd(4,8):100));if(p.inj>0)p.inj--;}
