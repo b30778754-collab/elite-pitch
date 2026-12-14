@@ -1,0 +1,8 @@
+{
+  "appId": "com.sfm.footballmanager",
+  "appName": "Elite Pitch",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#16211C"
+  }
+}
