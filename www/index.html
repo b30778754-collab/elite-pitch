@@ -794,6 +794,14 @@ html,body{background:var(--noise),var(--concrete)}
 
 .av-wrap{display:flex;flex-direction:column;align-items:center;gap:6px}.av-btn{border:1px solid var(--rule2);background:var(--chalk);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;color:var(--ink2);white-space:nowrap}
 .av-btn:hover{border-color:var(--ink2);color:var(--ink)}.av-btn.ghost{border-color:transparent;background:none;color:var(--ink3);padding:2px 6px}
+
+@media (max-width:760px){.team-pick>.panel{display:none}.tp-card{min-height:58px}.tp-card::after{content:"›";margin-left:6px;font-size:24px;color:var(--ink3);flex:none}}
+.mdet-back{border:0;background:none;color:var(--pitch);font-weight:700;font-size:15px;padding:6px 0;cursor:pointer}
+.mdet-hero{display:flex;align-items:center;gap:14px;margin:10px 0 16px;padding:18px;border-radius:16px;color:#fff;background:linear-gradient(135deg,var(--tc),color-mix(in srgb,var(--tc) 45%,#0b1f14));box-shadow:0 14px 30px -18px rgba(0,0,0,.6)}
+.mdet-hero b{display:block;font-family:var(--cond);font-size:30px;font-weight:800;line-height:1.05}.mdet-hero span{font-size:13px;opacity:.85}.mdet-hero .ptag{align-self:flex-start}
+.mdet{padding-bottom:110px!important}
+.mdet-cta{position:fixed;left:0;right:0;bottom:0;z-index:150;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:rgba(251,251,248,.97);border-top:1px solid var(--rule2);box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+.mdet-cta .lock-box{padding:10px}.mdet-cta .lock-box .hint{display:none}
 </style>
 </head>
 <body>
@@ -1666,15 +1674,25 @@ function W0top(){const names=['Реал Мадрид','Барселона','Ма
 function newCareer(){if(SAVE_T)flushSave();if(!canNewSlot())return;CUR_SLOT=null;buildWorld();G=null;UI.view='league';UI.lg=null;UI.team=null;render();window.scrollTo(0,0);}
 
 function vLeague(){const grp=[['eu','Топ-5 лиг Европы'],['eu2','Вторые дивизионы Европы'],['cis','Россия и СНГ'],['cis2','Первая лига России'],['as','Азия']];
-  return`<div class="page"><div class="eyebrow">Шаг 1 из 2</div><h2>Выберите лигу</h2><div class="muted">Можно начать и со второго дивизиона — и вывести клуб наверх.</div>
+  return`<div class="page"><div class="eyebrow">Шаг 1 из ${isMob()?3:2}</div><h2>Выберите лигу</h2><div class="muted">Можно начать и со второго дивизиона — и вывести клуб наверх.</div>
   ${grp.map(([g,t])=>`<div class="lg-section"><div class="eyebrow">${t}</div><div class="lg-grid">${LEAGUES.filter(l=>l.grp===g).map(l=>{
     const avg=Math.round(l.teams.reduce((s,t)=>s+t[1],0)/l.teams.length);
-    return`<div class="lg-card" style="--pc:${l.pal[0]};--pc2:${l.pal[1]}" onclick="UI.lg='${l.id}';UI.team=null;UI.view='team';render();window.scrollTo(0,0)">${lgEmblem(l,50)}<div><h4>${l.name}</h4><span>${l.country}, ${l.teams.length} клубов, рейтинг ${avg}${l.tier===1&&l.down?`, вылет ${l.down}`:''}${l.tier===2?`, выход ${l.up}`:''}</span></div></div>`;}).join('')}</div></div>`).join('')}
+    return`<div class="lg-card" style="--pc:${l.pal[0]};--pc2:${l.pal[1]}" onclick="UI.lg='${l.id}';UI.team=null;UI.tdet=0;UI.view='team';render();window.scrollTo(0,0)">${lgEmblem(l,50)}<div><h4>${l.name}</h4><span>${l.country}, ${l.teams.length} клубов, рейтинг ${avg}${l.tier===1&&l.down?`, вылет ${l.down}`:''}${l.tier===2?`, выход ${l.up}`:''}</span></div></div>`;}).join('')}</div></div>`).join('')}
   <div style="margin-top:28px"><button class="btn btn-ghost" onclick="UI.view='menu';render()">В главное меню</button></div></div>`;}
 
+const isMob=()=>window.innerWidth<=760;
+function pickT(id){UI.team=id;UI.tdet=isMob()?1:0;render();if(isMob())window.scrollTo(0,0);}
+function backT(){UI.tdet=0;render();setTimeout(()=>{const e=document.querySelector('.tp-card.on');if(e)e.scrollIntoView({block:'center'});},30);}
+function mobDetail(sel,step,sub,lead,fn,label){return`<div class="page mdet"><button class="mdet-back" onclick="backT()">← Назад к списку</button>
+  <div class="eyebrow" style="margin-top:10px">${step}</div>
+  <div class="mdet-hero" style="--tc:${sel.color}">${crest(sel,84)}<div><b>${esc(sel.name)}</b><span>${sub}</span></div>${priceTag(sel)}</div>
+  <div class="panel"><div class="ph"><h3>${lead}</h3></div><table class="tbl"><tbody>${sel.squad.map(P).sort((a,b)=>b.ovr-a.ovr).slice(0,7).map(p=>`<tr><td>${pLink(p,30,p.age+' лет')}</td><td>${posB(p.pos)}</td><td class="r">${ovrB(p.ovr)}</td></tr>`).join('')}</tbody></table></div>
+  <div class="panel" style="margin-top:14px"><div class="pb"><div class="eyebrow" style="margin-bottom:8px">Сложность</div>${diffChips(UI.diff||'normal','pickDiff')}</div></div>
+  <div class="mdet-cta">${startBtn(sel,fn,label)}</div></div>`;}
 function vTeam(){const L=LG(UI.lg);const teams=leagueTeams(L.id).map(T).sort((a,b)=>teamRating(b)-teamRating(a));const sel=UI.team!=null?T(UI.team):null;
-  return`<div class="page"><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">${lgEmblem(L,64)}<div style="flex:1;min-width:180px"><div class="eyebrow">Шаг 2 из 2, ${L.country}</div><h2 style="margin:2px 0">${L.name}</h2></div><div class="pick-coins">${coinsHTML(accGet().coins)}<button class="btn btn-sm" onclick="openPromo()">Промокод</button></div></div>
-  <div class="team-pick"><div class="tp-grid">${teams.map(t=>`<div class="tp-card ${UI.team===t.id?'on':''}" style="--tc:${t.color}" onclick="UI.team=${t.id};render()">${crest(t,34)}<div style="min-width:0"><div class="nm">${esc(t.name)}</div><div class="sub">Рейтинг <b class="num" style="color:var(--text);font-size:15px">${teamRating(t)}</b>, ${money(t.budget)}</div></div>${priceTag(t)}</div>`).join('')}</div>
+  if(isMob()&&UI.tdet&&sel&&sel.league===L.id)return mobDetail(sel,`Шаг 3 из 3: ${L.name}`,`Рейтинг ${teamRating(sel)}, бюджет ${money(sel.budget)}`,'Ключевые игроки','startCareer','Возглавить клуб');
+  return`<div class="page">${isMob()?`<button class="mdet-back" style="margin-bottom:8px" onclick="UI.view='league';render()">← К выбору лиги</button>`:''}<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">${lgEmblem(L,64)}<div style="flex:1;min-width:180px"><div class="eyebrow">Шаг 2 из ${isMob()?3:2}, ${L.country}</div><h2 style="margin:2px 0">${L.name}</h2></div><div class="pick-coins">${coinsHTML(accGet().coins)}<button class="btn btn-sm" onclick="openPromo()">Промокод</button></div></div>
+  <div class="team-pick"><div class="tp-grid">${teams.map(t=>`<div class="tp-card ${UI.team===t.id?'on':''}" style="--tc:${t.color}" onclick="pickT(${t.id})">${crest(t,34)}<div style="min-width:0"><div class="nm">${esc(t.name)}</div><div class="sub">Рейтинг <b class="num" style="color:var(--text);font-size:15px">${teamRating(t)}</b>, ${money(t.budget)}</div></div>${priceTag(t)}</div>`).join('')}</div>
   <div class="panel" style="align-self:start;position:sticky;top:20px">${sel?`<div class="pb" style="display:flex;gap:14px;align-items:center;border-bottom:1px solid var(--line);border-top:6px solid ${sel.color}">${crest(sel,52)}<div><div style="font-weight:800;font-size:18px">${esc(sel.name)}</div><div class="muted" style="font-size:12.5px">Рейтинг ${teamRating(sel)}, Бюджет ${money(sel.budget)}</div></div></div>
     <div class="ph"><h3>Ключевые игроки</h3></div><table class="tbl"><tbody>${sel.squad.map(P).sort((a,b)=>b.ovr-a.ovr).slice(0,7).map(p=>`<tr><td>${pLink(p,30,p.age+' лет')}</td><td>${posB(p.pos)}</td><td class="r">${ovrB(p.ovr)}</td></tr>`).join('')}</tbody></table>
     <div class="pb" style="border-bottom:1px solid var(--line)"><div class="eyebrow" style="margin-bottom:8px">Сложность</div>${diffChips(UI.diff||'normal','pickDiff')}</div><div class="pb">${startBtn(sel,'startCareer','Возглавить клуб')}</div>`
@@ -3731,9 +3749,10 @@ function ntNewSeason(){const all=[];BOOM=[];
 
 /* ---------- выбор сборной ---------- */
 function vNTPick(){const c=UI.ntc||'uefa',C=NTC[c];const teams=confTeams(c).map(T).sort((a,b)=>teamRating(b)-teamRating(a));const sel=UI.team!=null&&T(UI.team)&&T(UI.team).league===c?T(UI.team):null;
-  return`<div class="page"><h2>Выберите сборную</h2><div class="muted">Год континентальных кубков, затем отбор и чемпионат мира. Составы основаны на реальных игроках, у небольших сборных часть игроков сгенерирована.</div>
-  <div class="nt-tabs">${NTC_IDS.map(k=>`<button class="${k===c?'on':''}" onclick="UI.ntc='${k}';UI.team=null;render()">${lgEmblem(NTC[k],26)}<span><b>${NTC[k].name}</b><i>${NTC[k].country}, ${NT_LIST[k].length} сборных</i></span></button>`).join('')}</div>
-  <div class="team-pick"><div class="tp-grid">${teams.map(t=>`<div class="tp-card ${UI.team===t.id?'on':''}" style="--tc:${t.color}" onclick="UI.team=${t.id};render()">${crest(t,34)}<div style="min-width:0"><div class="nm">${esc(t.name)}</div><div class="sub">Рейтинг <b class="num" style="color:var(--text);font-size:15px">${teamRating(t)}</b></div></div>${priceTag(t)}</div>`).join('')}</div>
+  if(isMob()&&UI.tdet&&sel)return mobDetail(sel,`Шаг 2 из 2: ${C.name}`,`Рейтинг ${teamRating(sel)}, ${C.name}`,'Лидеры сборной','ntStartCareer','Возглавить сборную');
+  return`<div class="page">${isMob()?`<button class="mdet-back" style="margin-bottom:6px" onclick="UI.view='menu';W=null;render()">← В меню</button>`:''}<h2>Выберите сборную</h2><div class="muted">Год континентальных кубков, затем отбор и чемпионат мира. Составы основаны на реальных игроках, у небольших сборных часть игроков сгенерирована.</div>
+  <div class="nt-tabs">${NTC_IDS.map(k=>`<button class="${k===c?'on':''}" onclick="UI.ntc='${k}';UI.team=null;UI.tdet=0;render()">${lgEmblem(NTC[k],26)}<span><b>${NTC[k].name}</b><i>${NTC[k].country}, ${NT_LIST[k].length} сборных</i></span></button>`).join('')}</div>
+  <div class="team-pick"><div class="tp-grid">${teams.map(t=>`<div class="tp-card ${UI.team===t.id?'on':''}" style="--tc:${t.color}" onclick="pickT(${t.id})">${crest(t,34)}<div style="min-width:0"><div class="nm">${esc(t.name)}</div><div class="sub">Рейтинг <b class="num" style="color:var(--text);font-size:15px">${teamRating(t)}</b></div></div>${priceTag(t)}</div>`).join('')}</div>
   <div class="panel" style="align-self:start;position:sticky;top:20px">${sel?`<div class="pb" style="display:flex;gap:14px;align-items:center;border-bottom:1px solid var(--line);border-top:6px solid ${sel.color}">${crest(sel,52)}<div><div style="font-weight:800;font-size:18px">${esc(sel.name)}</div><div class="muted" style="font-size:12.5px">Рейтинг ${teamRating(sel)}, ${C.name}</div></div></div>
     <div class="ph"><h3>Лидеры сборной</h3></div><table class="tbl"><tbody>${sel.squad.map(P).sort((a,b)=>b.ovr-a.ovr).slice(0,7).map(p=>`<tr><td>${pLink(p,30,p.age+' лет')}</td><td>${posB(p.pos)}</td><td class="r">${ovrB(p.ovr)}</td></tr>`).join('')}</tbody></table>
     <div class="pb" style="border-bottom:1px solid var(--line)"><div class="eyebrow" style="margin-bottom:8px">Сложность</div>${diffChips(UI.diff||'normal','pickDiff')}</div><div class="pb">${startBtn(sel,'ntStartCareer','Возглавить сборную')}</div>`
