@@ -55,7 +55,7 @@ namespace ElitePitch.UI
             {
                 int v = sp; var ch = U.Chip(chips, "x" + sp, sp == speed, () => SetSpeed(v)); ch.style.marginBottom = 0; ch.style.height = 100; speedChips.Add(ch);
             }
-            var tac = U.Btn(ctrl, "Тактика", () => TacticSheet(false), "btn-sm grow"); tac.style.marginRight = 14; tac.style.height = 100;
+            var tac = U.Btn(ctrl, "Состав", () => TacticSheet(false), "btn-sm grow"); tac.style.marginRight = 14; tac.style.height = 100;
             var pb = U.Btn(ctrl, "Пауза", TogglePause, "btn-sm"); pb.style.height = 100; pauseLabel = pb.Q<Label>();
             var end = U.Btn(ctrl, "»", SkipToEnd, "btn-sm"); end.style.height = 100; end.style.marginLeft = 14;
         }
@@ -159,15 +159,17 @@ namespace ElitePitch.UI
             App.I.Later(() => { holding = false; }, hold + 250);
         }
 
+        bool sheetHalf, resumePaused;
+
         void TacticSheet(bool half)
         {
-            bool wasPaused = paused; paused = true;
+            if (!App.I.CloseModal()) { resumePaused = paused; sheetHalf = half; }
+            paused = true; if (pauseLabel != null) pauseLabel.text = "Играть";
             var t = C.My;
             App.I.Modal(s =>
             {
-                U.L(s, half ? $"Перерыв · {m.hg}:{m.ag}" : "Тактика", "h2 gap-s");
-                if (half) U.L(s, $"Владение {m.Poss}% — {100 - m.Poss}% · удары {m.shots[0]} — {m.shots[1]} · в створ {m.sot[0]} — {m.sot[1]}", "t-sm wrap gap");
-                U.L(s, "Установка на игру", "t-sm gap-s");
+                U.L(s, sheetHalf ? $"Перерыв · {m.hg}:{m.ag}" : $"Тактика и замены · {m.min}'", "h2 gap-s");
+                if (sheetHalf) U.L(s, $"Владение {m.Poss}% — {100 - m.Poss}% · удары {m.shots[0]} — {m.shots[1]} · в створ {m.sot[0]} — {m.sot[1]}", "t-sm wrap gap-s");
                 var tc = U.E(s, "chips"); var chips = new List<VisualElement>();
                 foreach (var tn in Ref.TacticNames)
                 {
@@ -175,22 +177,71 @@ namespace ElitePitch.UI
                     ch = U.Chip(tc, tn, tn == m.tac[mySide], () => { m.tac[mySide] = tt; t.tactic = tt; foreach (var x in chips) x.RemoveFromClassList("on"); ch.AddToClassList("on"); });
                     chips.Add(ch);
                 }
-                U.Space(s, 10);
-                // уставшие игроки — быстрые замены
-                var tired = Enumerable.Range(0, m.x[mySide].Length).Where(i => m.x[mySide][i] >= 0 && m.s[mySide][i].role != "GK").OrderBy(i => C.P(m.x[mySide][i]).fit).Take(3).ToList();
-                if (m.subs[mySide] < 5 && m.bench[mySide].Count > 0 && tired.Count > 0)
+                int left = 5 - m.subs[mySide];
+                U.L(s, left > 0 ? $"Нажмите на игрока, чтобы заменить его или поменять позицию. Замен осталось: {left}" : "Замены закончились — можно только менять игроков местами", "t-sm wrap gap-s").style.marginTop = 6;
+                var sc = U.Scroll(s); sc.style.height = 860; sc.style.flexGrow = 0;
+                var list = sc.contentContainer;
+                for (int i = 0; i < m.x[mySide].Length; i++)
                 {
-                    U.L(s, $"Замены ({5 - m.subs[mySide]} осталось): самые уставшие", "t-sm gap-s");
-                    foreach (var slot in tired)
-                    {
-                        var p = C.P(m.x[mySide][slot]); string role = m.s[mySide][slot].role;
-                        int best = m.bench[mySide].OrderByDescending(id => m.Eff(C.P(id), role)).First(); var bp = C.P(best);
-                        var row = U.E(s, "card row"); row.style.paddingTop = row.style.paddingBottom = 20;
-                        var i1 = U.E(row, "grow"); U.LB(i1, $"{p.name} → {bp.name}", "ell"); U.L(i1, $"свежесть {Mathf.RoundToInt(p.fit)}% · {Ref.PosRu(role)} · OVR {bp.ovr}", "t-xs");
-                        var b = U.Btn(row, "Заменить", () => { m.DoSub(mySide, slot, best); App.I.CloseModal(); AddEvents(); paused = wasPaused && !half; holding = false; }, "btn-sm");
-                    }
+                    int slot = i, id = m.x[mySide][i]; string role = m.s[mySide][i].role;
+                    var row = U.E(list, "card row"); row.style.paddingTop = row.style.paddingBottom = 16; row.style.marginBottom = 12;
+                    U.PosBadge(row, role);
+                    var info = U.E(row, "grow"); info.style.marginLeft = 20;
+                    if (id < 0) { U.L(info, "Удалён — место пустое", "red"); continue; }
+                    var p = C.P(id); string warn = p.pos != role ? " · не своя позиция" : "";
+                    U.LB(info, p.name, "ell"); var sub = U.L(info, $"OVR {p.ovr}{warn}" + (m.yc.ContainsKey(id) ? " · жёлтая" : ""), "t-xs");
+                    if (warn != "") sub.style.color = Gfx.Hex("#E5AC2E");
+                    var fb = U.E(row); fb.style.width = 140; U.Bar(fb, p.fit); U.L(fb, $"{Mathf.RoundToInt(p.fit)}%", "t-xs");
+                    U.Tap(row, () => SubPick(slot));
                 }
-                U.Btn(s, half ? "Второй тайм" : "Продолжить", () => { App.I.CloseModal(); paused = wasPaused && !half; holding = false; if (half) App.I.Sfx.Whistle(); }, "btn-gold");
+                U.Btn(s, sheetHalf ? "Второй тайм" : "Продолжить матч", () =>
+                {
+                    App.I.CloseModal(); bool h = sheetHalf; paused = resumePaused && !h; holding = false; sheetHalf = false;
+                    if (pauseLabel != null) pauseLabel.text = paused ? "Играть" : "Пауза";
+                    if (h) App.I.Sfx.Whistle();
+                }, "btn-gold").style.marginTop = 14;
+            });
+        }
+
+        void SubPick(int slot)
+        {
+            int outId = m.x[mySide][slot]; var outP = C.P(outId); string role = m.s[mySide][slot].role;
+            App.I.Modal(s =>
+            {
+                U.L(s, $"{outP.name} · {Ref.PosRu(role)}", "h2 wrap gap-s");
+                U.L(s, $"Свежесть {Mathf.RoundToInt(outP.fit)}% · OVR {outP.ovr}", "t-sm gap-s");
+                var sc = U.Scroll(s); sc.style.height = 1000; sc.style.flexGrow = 0; var list = sc.contentContainer;
+                if (m.subs[mySide] < 5)
+                {
+                    U.L(list, "Выпустить вместо него", "t-sm gold gap-s");
+                    foreach (var bid in m.bench[mySide].OrderByDescending(x => m.Eff(C.P(x), role)).ToList())
+                    {
+                        var bp = C.P(bid); int b = bid;
+                        var row = U.E(list, "card row"); row.style.paddingTop = row.style.paddingBottom = 16; row.style.marginBottom = 12;
+                        U.PosBadge(row, bp.pos);
+                        var info = U.E(row, "grow"); info.style.marginLeft = 20; U.LB(info, bp.name, "ell");
+                        U.L(info, $"{bp.age} лет" + (bp.pos != role ? $" · сыграет не на своей позиции" : ""), "t-xs");
+                        var fb = U.E(row); fb.style.width = 120; fb.style.marginRight = 14; U.Bar(fb, bp.fit); U.L(fb, $"{Mathf.RoundToInt(bp.fit)}%", "t-xs");
+                        U.Ovr(row, bp.ovr, C.TeamRating(C.My));
+                        U.Tap(row, () => { m.DoSub(mySide, slot, b); AddEvents(); App.I.Toast($"{bp.name} выходит на поле"); TacticSheet(sheetHalf); });
+                    }
+                    if (m.bench[mySide].Count == 0) U.L(list, "На скамейке никого не осталось", "t-sm gap");
+                }
+                U.L(list, "Поменять местами с игроком на поле", "t-sm gold gap-s").style.marginTop = 10;
+                for (int i = 0; i < m.x[mySide].Length; i++)
+                {
+                    if (i == slot || m.x[mySide][i] < 0) continue;
+                    int other = i; var op = C.P(m.x[mySide][i]);
+                    var row = U.E(list, "card row"); row.style.paddingTop = row.style.paddingBottom = 14; row.style.marginBottom = 12;
+                    U.PosBadge(row, m.s[mySide][i].role);
+                    var info = U.E(row, "grow"); info.style.marginLeft = 20; U.LB(info, op.name, "ell"); U.L(info, $"сейчас {Ref.PosRu(m.s[mySide][i].role)}, станет {Ref.PosRu(role)}", "t-xs");
+                    U.Tap(row, () =>
+                    {
+                        var x = m.x[mySide]; int tmp = x[slot]; x[slot] = x[other]; x[other] = tmp;
+                        App.I.Toast($"{op.name} и {outP.name} поменялись местами"); TacticSheet(sheetHalf);
+                    });
+                }
+                U.Btn(s, "Назад", () => TacticSheet(sheetHalf), "btn-ghost").style.marginTop = 14;
             });
         }
 
