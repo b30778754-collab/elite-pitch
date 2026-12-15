@@ -22,8 +22,8 @@ namespace ElitePitch.UI
         public override void Build(VisualElement r)
         {
             mySide = m.hId == C.S.my ? 0 : 1;
-            var top = U.E(r, "score-board"); top.style.backgroundImage = new StyleBackground(Gfx.Gradient("#1A4A30", "#0B1D14"));
-            top.style.borderBottomWidth = 2; top.style.borderBottomColor = Gfx.Hex("#2D4B3B");
+            var top = U.E(r, "score-board"); top.style.backgroundColor = Gfx.Header(C.My.color);
+            top.style.borderBottomWidth = 1; top.style.borderBottomColor = Gfx.Hex("#000000", .4f);
             var lr = U.E(top, "row"); lr.style.justifyContent = Justify.Center; lr.style.marginBottom = 10;
             U.E(lr, "live-dot"); minute = U.LB(lr, "0'", "sb-min");
             U.L(lr, $"   {nm?.comp}", "t-sm ell");
@@ -149,14 +149,14 @@ namespace ElitePitch.UI
             goalOv.Clear();
             var box = U.E(goalOv, "goal-box");
             var t = C.T(m.Team(e.side));
-            U.Crest(box, t, 170);
-            var w = U.L(box, "ГОЛ!", "goal-word"); if (e.side != mySide) w.style.color = Color.white;
-            U.LB(box, C.P(e.pid).name, "goal-who");
-            U.L(box, $"{t.name} · {m.hg}:{m.ag}", "t-sm mid");
+            box.style.borderBottomColor = Gfx.Hex(e.side == mySide ? "#5CB85C" : "#E5534B");
+            U.Crest(box, t, 84);
+            U.LB(box, "ГОЛ", "goal-word");
+            var info = U.E(box, "grow"); U.LB(info, $"{C.P(e.pid).name}, {e.min}'", "goal-who"); U.L(info, $"{t.name} · {m.hg}:{m.ag}" + (e.aid >= 0 ? $" · передача {C.P(e.aid).name}" : ""), "t-sm wrap");
             goalOv.schedule.Execute(() => goalOv.AddToClassList("show")).StartingIn(20);
-            int hold = speed >= 4 ? 1000 : 1900;
+            int hold = speed >= 4 ? 900 : 1700;
             App.I.Later(() => { goalOv.RemoveFromClassList("show"); }, hold);
-            App.I.Later(() => { holding = false; }, hold + 250);
+            App.I.Later(() => { holding = false; }, hold + 150);
         }
 
         bool sheetHalf, resumePaused;
@@ -295,8 +295,8 @@ namespace ElitePitch.UI
             if (R.cup && f.ps != "") { if (f.w == my) gf++; else ga++; }   // для окраски итога
             string verdict = R.cup ? (f.w == my ? (R.trophy ? "Трофей!" : "Проходим дальше!") : "Вылет из кубка") : gf > ga ? "Победа!" : gf == ga ? "Ничья" : "Поражение";
             var sc = U.Scroll(r); var c = U.E(sc.contentContainer, "pad"); U.Space(c, 40);
-            var hero = U.E(c, "card card-hero"); hero.style.backgroundImage = new StyleBackground(Gfx.Gradient(gf > ga ? "#1E6A42" : gf == ga ? "#24423A" : "#5A2320", "#0F2017"));
-            var v = U.L(hero, verdict, "h1 mid"); v.style.color = Gfx.Hex(gf > ga ? "#F2C230" : "#FFFFFF");
+            var hero = U.E(c, "card card-hero"); hero.style.backgroundImage = new StyleBackground(Gfx.Panel(gf > ga ? "#2E7D46" : gf == ga ? "#5A616C" : "#A3403A", .28f));
+            var v = U.L(hero, verdict, "h1 mid"); v.style.color = Gfx.Hex(gf > ga ? "#5CB85C" : gf == ga ? "#FFFFFF" : "#E5534B");
             U.L(hero, R.comp ?? "", "t-sm mid gap wrap");
             if (R.trophy) { var cupI = U.E(hero, "trophy-ico"); cupI.style.width = 220; cupI.style.height = 256; cupI.style.backgroundImage = new StyleBackground(Gfx.Trophy()); U.FadeIn(cupI, 300); App.I.Later(() => App.I.Sfx.Trophy(), 300); }
             var sb = U.E(hero, "row");
@@ -371,7 +371,7 @@ namespace ElitePitch.UI
             // сначала показываем итоговую таблицу, а новый сезон начинаем по кнопке
             var st = C.Standings(); int pos = C.MyPos; var champ = C.T(st[0].id); bool won = champ.id == C.S.my;
             var sc = U.Scroll(r); var c = U.E(sc.contentContainer, "pad"); U.Space(c, 40);
-            var hero = U.E(c, "card card-hero center"); hero.style.backgroundImage = new StyleBackground(Gfx.Gradient(won ? "#3A5A1E" : "#1E4A33", "#0F2017"));
+            var hero = U.E(c, "card card-hero center"); hero.style.backgroundImage = new StyleBackground(Gfx.Panel(won ? "#D9A441" : "#3F7FEA", .18f));
             U.L(hero, $"Сезон {C.SeasonLabel()} завершён", "t-sm gold gap-s");
             if (won)
             {
@@ -423,7 +423,7 @@ namespace ElitePitch.UI
             if (C.S.ballon.Count > 0)
             {
                 var b0 = C.S.ballon[0];
-                var hero = U.E(c, "card card-hero center"); hero.style.backgroundImage = new StyleBackground(Gfx.Gradient("#4A3A08", "#0F2017"));
+                var hero = U.E(c, "card card-hero center"); hero.style.backgroundImage = new StyleBackground(Gfx.Panel("#D9A441", .16f));
                 var ball = U.E(hero, "center"); ball.style.width = 170; ball.style.height = 170; ball.style.borderTopLeftRadius = ball.style.borderTopRightRadius = ball.style.borderBottomLeftRadius = ball.style.borderBottomRightRadius = 85;
                 ball.style.backgroundImage = new StyleBackground(Gfx.Gradient("#FFE48A", "#9C6E08")); ball.AddToClassList("pop"); ball.schedule.Execute(() => ball.AddToClassList("in")).StartingIn(200);
                 U.L(hero, "Золотой мяч", "t-sm gold").style.marginTop = 20;

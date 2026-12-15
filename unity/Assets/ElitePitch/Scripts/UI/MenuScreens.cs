@@ -11,14 +11,15 @@ namespace ElitePitch.UI
     {
         public override void Build(VisualElement r)
         {
-            var bg = U.E(r, "ep-bg"); bg.style.backgroundImage = new StyleBackground(Gfx.Stadium(true)); bg.pickingMode = PickingMode.Ignore;
+            var bg = U.E(r, "ep-bg"); bg.style.backgroundImage = new StyleBackground(Gfx.Gradient("#1B1F27", "#111317")); bg.pickingMode = PickingMode.Ignore;
+            var stripe = U.E(r); stripe.style.position = Position.Absolute; stripe.style.left = 0; stripe.style.top = 0; stripe.style.bottom = 0; stripe.style.width = 10; stripe.style.backgroundColor = Gfx.Hex("#3F7FEA"); stripe.pickingMode = PickingMode.Ignore;
             var tr = U.E(r, "row pad"); tr.style.justifyContent = Justify.FlexEnd; tr.style.paddingTop = 30;
             App.CoinPill(tr, App.I.Acc.coins, () => App.I.Show(new ShopScreen(() => new MenuScreen())));
             var col = U.E(r, "pad"); col.style.flexGrow = 1; col.style.justifyContent = Justify.Center;
             U.Space(col, 40);
             U.L(col, "Elite", "menu-title");
             U.L(col, "Pitch", "menu-title2");
-            U.L(col, "Футбольный менеджер", "menu-sub");
+            U.L(col, "Футбольный менеджер · 21 лига · 358 клубов", "menu-sub");
             U.Space(col, 120);
 
             bool has = App.I.HasSave;
@@ -46,7 +47,7 @@ namespace ElitePitch.UI
             U.Btn(row2, "Промокод", () => App.I.Show(new ShopScreen(() => new MenuScreen(), "promo")), "grow");
             U.Btn(col, "Настройки", Settings, "btn-ghost");
             U.Space(col, 60);
-            U.L(col, "Версия 0.3 · Unity", "t-xs mid");
+            U.L(col, "Версия 0.4", "t-xs mid");
         }
 
         public static void Settings()

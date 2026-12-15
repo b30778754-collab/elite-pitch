@@ -21,8 +21,8 @@ namespace ElitePitch.UI
         {
             var t = C.My;
             // верхняя панель
-            var top = U.E(r, "top");
-            U.Crest(top, t, 96);
+            var top = U.E(r, "top"); top.style.backgroundColor = Gfx.Header(t.color);
+            U.Crest(top, t, 84);
             var ti = U.E(top, "grow"); ti.style.marginLeft = 26;
             U.L(ti, t.name, "top-name ell");
             var nmx = C.MyNext;
@@ -93,10 +93,10 @@ namespace ElitePitch.UI
             }
             if (f != null)
             {
-                var card = U.E(c, "card card-hero"); card.style.backgroundImage = new StyleBackground(Gfx.Gradient("#1E5A3A", "#0F2A1B"));
+                var card = U.E(c, "card card-hero"); card.style.backgroundImage = new StyleBackground(Gfx.Panel(C.My.color, .14f));
                 var head = U.E(card, "row"); head.style.justifyContent = Justify.SpaceBetween;
-                U.L(head, nm.cup ? nm.compShort : "Следующий матч", "t-sm gold"); U.L(head, $"{(nm.cup ? "" : nm.compShort + " · ")}{Career.FmtDate(nm.date)}", "t-sm");
-                if (nm.cup) card.style.backgroundImage = new StyleBackground(Gfx.Gradient(nm.c1, "#0F2A1B"));
+                U.L(head, nm.cup ? nm.compShort : "Следующий матч", "t-sm"); U.L(head, $"{(nm.cup ? "" : nm.compShort + " · ")}{Career.FmtDate(nm.date)}", "t-sm");
+                if (nm.cup) card.style.backgroundImage = new StyleBackground(Gfx.Panel(nm.c1));
                 var vs = U.E(card, "row"); vs.style.marginTop = 26;
                 TeamCol(vs, C.T(f.h), f.h == C.S.my ? "дома" : "");
                 var mid = U.E(vs, "center"); mid.style.width = 160; U.LC(mid, "VS", "h2 muted");
@@ -155,7 +155,7 @@ namespace ElitePitch.UI
             var row = U.E(card, "li" + (last ? " li-last" : ""));
             U.Avatar(row, p, C.My.color);
             var i = U.E(row, "grow"); U.L(i, title, "t-xs"); U.LB(i, p.name, "ell");
-            U.LC(row, val, "h3 gold");
+            U.LC(row, val, "h3");
             U.Tap(row, () => PlayerCard(p));
         }
 
@@ -389,7 +389,7 @@ namespace ElitePitch.UI
                 U.LB(row, (i + 1).ToString(), "").style.width = 56;
                 U.Avatar(row, p, t.color);
                 var info = U.E(row, "grow"); U.LB(info, p.name, "ell"); U.L(info, t.name, "t-xs ell");
-                U.LC(row, val(p), "h3 gold");
+                U.LC(row, val(p), "h3");
                 var pp = p; U.Tap(row, () => PlayerCard(pp));
             }
         }
@@ -422,7 +422,7 @@ namespace ElitePitch.UI
         void CupView(VisualElement c, CupState cs)
         {
             if (cs == null) { cSeg = "league"; Table(c, false); return; }
-            var hero = U.E(c, "card card-hero"); hero.style.backgroundImage = new StyleBackground(Gfx.Gradient(cs.c1, "#0F2017"));
+            var hero = U.E(c, "card card-hero"); hero.style.backgroundImage = new StyleBackground(Gfx.Panel(cs.c1));
             var hr = U.E(hero, "row");
             var cup = U.E(hr); cup.style.width = 110; cup.style.height = 128; cup.style.backgroundImage = new StyleBackground(Gfx.Trophy());
             var hi = U.E(hr, "grow"); hi.style.marginLeft = 26; U.L(hi, cs.name, "h2 wrap");
@@ -451,7 +451,7 @@ namespace ElitePitch.UI
         void ContView(VisualElement c, ContState cs)
         {
             if (cs == null) { cSeg = "league"; Table(c, false); return; }
-            var hero = U.E(c, "card card-hero"); hero.style.backgroundImage = new StyleBackground(Gfx.Gradient(cs.c1, "#0F2017"));
+            var hero = U.E(c, "card card-hero"); hero.style.backgroundImage = new StyleBackground(Gfx.Panel(cs.c1));
             var hr = U.E(hero, "row");
             var cup = U.E(hr); cup.style.width = 110; cup.style.height = 128; cup.style.backgroundImage = new StyleBackground(Gfx.Trophy());
             var hi = U.E(hr, "grow"); hi.style.marginLeft = 26; U.L(hi, cs.name + (cs.year > 0 ? " " + cs.year : ""), "h2 wrap");

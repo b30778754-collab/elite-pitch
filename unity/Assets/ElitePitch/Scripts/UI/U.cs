@@ -22,16 +22,18 @@ namespace ElitePitch.UI
             l.pickingMode = PickingMode.Ignore;
             if (cls != null)
             {
-                if (cls.Contains("h-") || cls.Contains("h1") || cls.Contains("h2") || cls.Contains("h3") || cls.Contains("kpi-v") || cls.Contains("sb-score") || cls.Contains("menu-title") || cls.Contains("goal-word") || cls.Contains("ovr-l") || cls.Contains("pp-num") || cls.Contains("crest-txt") || cls.Contains("top-name") || cls.Contains("ev-min"))
+                if (cls.Contains("sb-score") || cls.Contains("menu-title") || cls.Contains("lc-ovr") || cls.Contains("lc-ini") || cls.Contains("h-xl"))
                     SetFont(l, Cond);
-                else if (cls.Contains("btn-label") || cls.Contains("badge-l") || cls.Contains("chip-label") || cls.Contains("res-l") || cls.Contains("money") || cls.Contains("ev-tag-l") || cls.Contains("avatar-l") || cls.Contains("pp-ovr") || cls.Contains("b "))
+                else if (cls.Contains("h1") || cls.Contains("h2") || cls.Contains("h3") || cls.Contains("kpi-v") || cls.Contains("ovr-l") || cls.Contains("pp-num") || cls.Contains("crest-txt") || cls.Contains("top-name")
+                    || cls.Contains("btn-label") || cls.Contains("badge-l") || cls.Contains("chip-label") || cls.Contains("res-l") || cls.Contains("money") || cls.Contains("ev-tag-l") || cls.Contains("avatar-l") || cls.Contains("pp-ovr")
+                    || cls.Contains("goal-word") || cls.Contains("lc-name") || cls.Contains("b "))
                     SetFont(l, Bold);
             }
             parent?.Add(l); return l;
         }
 
         public static Label LB(VisualElement parent, string text, string cls = null) { var l = L(parent, text, cls); SetFont(l, Bold); return l; }
-        public static Label LC(VisualElement parent, string text, string cls = null) { var l = L(parent, text, cls); SetFont(l, Cond); return l; }
+        public static Label LC(VisualElement parent, string text, string cls = null) { var l = L(parent, text, cls); if (cls == null || !(cls.Contains("sb-score") || cls.Contains("lc-"))) SetFont(l, Bold); else SetFont(l, Cond); return l; }
 
         public static void SetFont(VisualElement e, Font f) { if (f != null) e.style.unityFontDefinition = FontDefinition.FromFont(f); }
 

@@ -84,7 +84,7 @@ namespace ElitePitch.UI
             if (uss != null) root.styleSheets.Add(uss);
             root.AddToClassList("ep-root");
             U.SetFont(root, U.Body);
-            var bg = U.E(root, "ep-bg"); bg.style.backgroundImage = new StyleBackground(Gfx.Stadium(false)); bg.pickingMode = PickingMode.Ignore;
+            var bg = U.E(root, "ep-bg"); bg.pickingMode = PickingMode.Ignore;
             frame = U.E(root, "ep-frame");
             layer = U.E(frame); layer.style.flexGrow = 1;
             overlay = U.E(frame); overlay.style.position = Position.Absolute; overlay.style.left = 0; overlay.style.right = 0; overlay.style.top = 0; overlay.style.bottom = 0; overlay.pickingMode = PickingMode.Ignore;
