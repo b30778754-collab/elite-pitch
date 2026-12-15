@@ -2053,6 +2053,7 @@ function vOverview(){const me=T(G.my),lid=myLg(),S=G.L[lid],st=standingsOf(lid),
   ${recent.length?recent.map(({f,r})=>{const isH=f.h===G.my,mg=isH?f.hg:f.ag,og=isH?f.ag:f.hg,res=mg>og?'W':mg<og?'L':'D';const o=T(isH?f.a:f.h);
     return`<div class="fx" onclick="UI.calR=${r};go('calendar')"><span class="rd">Тур ${r+1}</span><span class="dt">${fmtDate(roundDate(lid,r))}</span><span class="ha ${isH?'h':''}">${isH?'Д':'Г'}</span><div class="tcell">${crest(o,22)}<span>${esc(o.name)}</span></div><span class="score-pill">${mg}:${og} ${resB(res)}</span></div>`;}).join(''):'<div class="pb hint">Матчей пока не было</div>'}</div>
   <div class="panel"><div class="ph"><h3>Новости клуба</h3></div><div class="news">${G.news.slice(0,8).map(n=>`<div><em>${n.d}</em><span>${esc(n.t)}</span></div>`).join('')}</div></div></div>
+  <div style="margin-top:16px">${vTenure()}</div>
   <div class="panel" style="margin-top:16px"><div class="ph"><h3>Место в таблице по турам</h3><span class="hint">${seasonLabel()}</span></div><div class="pb">${posChart(me,st.length)}</div></div>`;}
 function posChart(me,n){const h=G.posHist||[];if(h.length<2)return'<div class="hint">График появится после второго тура.</div>';const R=G.L[myLg()].sched.length,W0=1000,H0=180,pl=34,pr=16,pt=12,pb=26;
   const X=i=>pl+i*(W0-pl-pr)/Math.max(1,R-1),Y=p=>pt+(p-1)*(H0-pt-pb)/Math.max(1,n-1);const pts=h.map((p,i)=>[X(i),Y(p)]);const c=me.color;
@@ -2152,7 +2153,7 @@ function vStats(){const lid=UI.slg||myLg();const all=[];
   const lst=(key,label)=>`<div class="panel"><div class="ph"><h3>${label}</h3></div><table class="tbl"><tbody>${all.slice().sort((a,b)=>b[key]-a[key]||a.apps-b.apps).slice(0,12).filter(p=>p[key]>0).map((p,i)=>`<tr class="${p.team===G.my?'me':''}"><td class="num" style="width:34px;font-size:16px">${i+1}</td><td>${pLink(p,30,esc(T(p.team).name)+(lid==='world'?', '+LG(T(p.team).league).code:''))}</td><td class="c hint">${p.apps} игр</td><td class="r num" style="font-size:20px;font-weight:800">${p[key]}</td></tr>`).join('')||'<tr><td class="hint" style="padding:20px">Пока пусто</td></tr>'}</tbody></table></div>`;
   const rl=`<div class="panel" style="margin-top:16px"><div class="ph"><h3>Лучшие по средней оценке</h3><span class="hint">не меньше 5 матчей</span></div><table class="tbl"><tbody>${all.filter(p=>p.rn>=5).sort((a,b)=>avgR(b)-avgR(a)).slice(0,12).map((p,i)=>`<tr class="${p.team===G.my?'me':''}"><td class="num" style="width:34px;font-size:16px">${i+1}</td><td>${pLink(p,30,esc(T(p.team).name))}</td><td>${posB(p.pos)}</td><td class="c hint">${p.rn} игр</td><td class="r">${rateB(avgR(p))}</td></tr>`).join('')||'<tr><td class="hint" style="padding:20px">Пока мало матчей</td></tr>'}</tbody></table></div>`;
   return`<div class="lgbar"><span class="chip ${lid==='world'?'on':''}" onclick="setSL('world')">Весь мир</span>${LEAGUES.map(l=>`<span class="chip ${lid===l.id?'on':''}" onclick="setSL('${l.id}')">${lgEmblem(l,18)} ${l.name} <span class="dim">${l.country}</span></span>`).join('')}</div>
-  <div class="grid g2">${lst('goals','Бомбардиры')}${lst('assists','Ассистенты')}</div>${rl}`;}
+  <div style="margin-bottom:16px">${vTenure(true)}</div><div class="grid g2">${lst('goals','Бомбардиры')}${lst('assists','Ассистенты')}</div>${rl}`;}
 
 /* ---------- История ---------- */
 function vHistory(){return`<div class="grid g2"><div class="panel"><div class="ph"><h3>Сезоны</h3></div>${G.history.length?`<table class="tbl"><thead><tr><th>Сезон</th><th>Лига</th><th class="c">Место</th><th class="c">Очки</th><th>Чемпион</th><th>Золотой мяч</th></tr></thead><tbody>${G.history.slice().reverse().map(h=>`<tr><td>${h.label}</td><td class="hint">${esc(h.lg||'')}</td><td class="c num" style="font-size:18px;font-weight:800;color:${h.pos===1?'var(--gold2)':'inherit'}">${h.pos}</td><td class="c">${h.pts}</td><td>${esc(h.champ)}</td><td class="hint">${esc(h.bdo||'')}</td></tr>`).join('')}</tbody></table>`:'<div class="pb hint">Первый сезон ещё идёт</div>'}</div>
@@ -2797,6 +2798,18 @@ function matchIncome(m,extra,home){const t=T(G.my),L=LG(t.league),r=teamRating(t
   const tv=+(tix*.3).toFixed(3);tix=home?+tix.toFixed(3):0;return{tix,tv};}
 
 /* ---------- после каждого моего матча ---------- */
+/* ---------- бомбардиры с прихода тренера ---------- */
+function tenTrack(m){const side=m.hId===G.my?'h':'a';let R=G.ten;
+  if(!R||R.t!==G.my){let d='';try{d=fmtDate(curDate(),1);}catch(e){}R=G.ten={t:G.my,from:d,mp:0,p:{}};}
+  const rec=id=>{const p=W.players[id];return R.p[id]=R.p[id]||{n:p?p.name:'?',pos:p?p.pos:'MID',g:0,a:0,ap:0};};
+  R.mp++;for(const id of m.played){const p=W.players[id];if(p&&p.team===G.my){const r=rec(id);r.ap++;r.n=p.name;}}
+  for(const e of m.ev){if(e.type!=='goal'||e.side!==side||e.pid==null)continue;rec(e.pid).g++;if(e.aid!=null)rec(e.aid).a++;}}
+function vTenure(full){const R=G.ten;if(!R||R.t!==G.my||!R.mp)return`<div class="panel"><div class="ph"><h3>Бомбардиры с вашего прихода</h3></div><div class="pb hint">Таблица появится после первого матча под вашим руководством.</div></div>`;
+  const arr=Object.entries(R.p).filter(([,r])=>r.g>0).sort((a,b)=>b[1].g-a[1].g||b[1].a-a[1].a||a[1].ap-b[1].ap).slice(0,full?15:5);
+  const top=arr[0];
+  return`<div class="panel"><div class="ph"><div><h3>Бомбардиры с вашего прихода</h3><div class="hint">с ${esc(R.from||'начала работы')}, ${R.mp} ${plural(R.mp,'матч','матча','матчей')} под вашим руководством</div></div>${!full?`<span class="hint" style="cursor:pointer;color:var(--flood);font-weight:700" onclick="go('stats')">Все</span>`:''}</div>
+  ${arr.length?`<table class="tbl"><thead><tr><th class="num">#</th><th>Игрок</th><th class="num">Матчи</th><th class="num">Пасы</th><th class="num">Голы</th></tr></thead><tbody>${arr.map(([id,r],i)=>{const p=W.players[id];const here=p&&p.team===G.my;
+    return`<tr class="${i===0?'me':''}"><td class="num" style="font-weight:800">${i+1}</td><td>${p?pLink(p,28):esc(r.n)}${here?'':` <span class="hint">· ${p&&W.teams[p.team]?'ушёл в '+esc(T(p.team).name):'завершил карьеру'}</span>`}</td><td class="num">${r.ap}</td><td class="num">${r.a}</td><td class="num" style="font-weight:800;font-size:17px">${r.g}</td></tr>`;}).join('')}</tbody></table>`:`<div class="pb hint">Пока никто не забил.</div>`}</div>`;}
 function afterMyMatch(m,rt,extra){const tr=trustUpd(m);const isH=m.hId===G.my,s=isH?'h':'a',mg=isH?m.hg:m.ag,og=isH?m.ag:m.hg;const me=T(G.my);
   const k=m.derby?1.5:1;const won=mg>og,lost=mg<og;const slots=m[s+'s'],fin=m[s+'x'];
   const oop=new Set();fin.forEach((id,i)=>{if(id!=null&&P(id).pos!==slots[i][0])oop.add(id);});
@@ -2808,7 +2821,7 @@ function afterMyMatch(m,rt,extra){const tr=trustUpd(m);const isH=m.hId===G.my,s=
     if(p.mor<25&&!p.unhappy){p.unhappy=1;news(`${p.name} недоволен игровым временем и просит трансфер`);}else if(p.mor>45&&p.unhappy)p.unhappy=0;}
   const x0=(m.x0&&m.x0[s])||[];const prev=G.prevXI||[];const ov=x0.filter(id=>id!=null&&prev.includes(id)).length;
   let c=G.chem==null?50:G.chem;c+=prev.length?(ov>=9?3:ov>=7?1:-(9-ov)*1.5):0;c+=(won?2:lost?-1:0)+(staffOf('ast')&&staffOf('ast').b>.4?1:0);G.chem=clamp(Math.round(c),10,100);G.prevXI=x0.slice();
-  const out={tr,trust:G.trust,wx:wxText(m),derby:derbyName(m.hId,m.aId),chem:G.chem};try{const sn=sensMatch(m);if(sn)out.sens=sn;}catch(e){console.error(e);}
+  const out={tr,trust:G.trust,wx:wxText(m),derby:derbyName(m.hId,m.aId),chem:G.chem};try{tenTrack(m);}catch(e){console.error(e);}try{const sn=sensMatch(m);if(sn)out.sens=sn;}catch(e){console.error(e);}
   if(!isNT()){const inc=matchIncome(m,extra,isH);inc.tix=+(inc.tix*df().money).toFixed(3);inc.tv=+(inc.tv*df().money).toFixed(3);G.fin=G.fin||{tix:0,tv:0,wages:0};G.fin.tix+=inc.tix;G.fin.tv+=inc.tv;G.budget=+(G.budget+inc.tix+inc.tv).toFixed(3);out.inc=inc;}
   return out;}
 
@@ -4134,7 +4147,7 @@ function vNTOverview(){const me=T(G.my),C=NTC[me.league],tr=ntMainTour();const s
   if(ng&&ng.fx){const h=T(ng.fx.h),a=T(ng.fx.a);next=`<div class="panel"><div class="ph"><div><h3>Следующий матч</h3><div class="hint">${esc(ntDayLabel(ng.tid,ng.d,ng.st))}</div></div><span class="hint">${fmtDate(ng.d.date,1)}</span></div>
     <div class="next" style="--hc:${h.color}44;--ac:${a.color}44"><div class="side-t" style="border-top:6px solid ${h.color};padding-top:16px">${crest(h,72)}<b>${esc(h.name)}</b><span class="hint">Рейтинг ${teamRating(h)}</span></div>
     <div class="vs"><div class="big">против</div>${dB(h.id,a.id)}<div class="hint" style="margin-top:6px">${ng.st?'Плей-офф: при ничьей серия пенальти':ng.g?`Группа ${ng.g.n}`:''}</div><button class="btn btn-primary" style="margin-top:16px" onclick="startRound(true)">Играть матч</button></div>
-    <div class="side-t" style="border-top:6px solid ${a.color};padding-top:16px">${crest(a,72)}<b>${esc(a.name)}</b><span class="hint">Рейтинг ${teamRating(a)}</span></div></div></div>`;}
+    <div class="side-t" style="border-top:6px solid ${a.color};padding-top:16px">${crest(a,72)}<b>${esc(a.name)}</b><span class="hint">Рейтинг ${teamRating(a)}</span></div></div></div><div style="margin-top:16px">${vTenure()}</div>`;}
   else if(ng)next=`<div class="panel"><div class="pb" style="text-align:center;padding:40px"><b>${ng.st?`Впереди ${NSTG[ng.st]}`:'Скоро жеребьёвка чемпионата мира'}</b><div class="hint" style="margin-top:6px">Соперник определится по итогам других матчей</div><button class="btn btn-primary" style="margin-top:14px" onclick="startRound(true)">Перейти к матчу</button></div></div>`;
   else next=`<div class="panel"><div class="pb" style="text-align:center;padding:40px"><b>${ntOver()?'Год завершён':'Для вашей сборной турнир окончен'}</b><div class="hint" style="margin-top:6px">${ntOver()?'':'Остальные матчи досимулируются автоматически'}</div><button class="btn btn-primary" style="margin-top:14px" onclick="${ntOver()?"go('season')":'ntQuick()'}">${ntOver()?'Итоги года':'Досимулировать турнир'}</button></div></div>`;
   const mt=myG?ntGroupTable(tr,myG):`<div class="panel"><div class="pb hint">${esc(ntMyStatus(tr))}</div></div>`;
@@ -4162,7 +4175,7 @@ function vNTStats(){const k=ntSelTour();const tr=G.tours[k];const ids=[];for(con
   const list=(obj,ttl,unit)=>{const arr=Object.entries(obj).filter(([id])=>W.players[id]).sort((a,b)=>b[1]-a[1]).slice(0,12);
     return`<div class="panel"><div class="ph"><h3>${ttl}</h3></div><table class="tbl"><tbody>${arr.map(([id,v],i)=>{const p=P(id);return`<tr class="${p.team===G.my?'me':''}"><td class="num">${i+1}</td><td>${pLink(p,28)}</td><td><div class="tcell">${crest(T(p.team),18)}<span class="hint">${esc(T(p.team).name)}</span></div></td><td class="r num" style="font-size:17px;font-weight:800">${v}</td></tr>`;}).join('')||`<tr><td class="hint" style="padding:20px">Пока нет ${unit}</td></tr>`}</tbody></table></div>`;};
   const rt=ids.map(P).filter(p=>p.rn>=2).sort((a,b)=>b.rs/b.rn-a.rs/a.rn).slice(0,12);
-  return`${ntTourChips(k)}<div class="grid g2">${list(tr.sc,'Бомбардиры','голов')}${list(tr.as,'Ассистенты','передач')}</div>
+  return`<div style="margin-bottom:16px">${vTenure(true)}</div>`+`${ntTourChips(k)}<div class="grid g2">${list(tr.sc,'Бомбардиры','голов')}${list(tr.as,'Ассистенты','передач')}</div>
   <div class="panel" style="margin-top:16px"><div class="ph"><h3>Лучшие по средней оценке</h3><span class="hint">минимум 2 матча за год</span></div><table class="tbl"><tbody>${rt.map((p,i)=>`<tr class="${p.team===G.my?'me':''}"><td class="num">${i+1}</td><td>${pLink(p,28)}</td><td><div class="tcell">${crest(T(p.team),18)}<span class="hint">${esc(T(p.team).name)}</span></div></td><td class="r">${rateB(p.rs/p.rn)}</td></tr>`).join('')||'<tr><td class="hint" style="padding:20px">Пока мало матчей</td></tr>'}</tbody></table></div>`;}
 function vNTHistory(){return`<div class="grid g2"><div class="panel"><div class="ph"><h3>Годы</h3></div>${G.history.length?`<table class="tbl"><thead><tr><th>Год</th><th>Турнир</th><th>Результат</th><th>Победитель</th></tr></thead><tbody>${G.history.map(h=>`<tr><td class="num">${h.label}</td><td>${esc(h.tr)}</td><td><b>${esc(h.res)}</b></td><td>${esc(h.champ)}</td></tr>`).join('')}</tbody></table>`:'<div class="pb hint">История появится после первого года.</div>'}</div>
   <div class="panel"><div class="ph"><h3>Трофеи</h3></div>${G.trophies.length?G.trophies.map(t=>`<div class="pb" style="border-bottom:1px solid var(--line)"><b>${esc(t)}</b></div>`).join(''):'<div class="pb hint">Пока без трофеев.</div>'}
