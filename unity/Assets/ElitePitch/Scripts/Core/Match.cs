@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace ElitePitch.Core
 {
-    public enum Ev { Goal, Save, Miss, Yellow, Red, Sub, Injury, Penalty, PenMiss, Half, Full, Kickoff }
+    public enum Ev { Goal, Save, Miss, Yellow, Red, Sub, Injury, Penalty, PenMiss, Half, Full, Kickoff, Shootout }
 
     public class MatchEvent
     {
@@ -27,6 +27,9 @@ namespace ElitePitch.Core
         public HashSet<int> red = new HashSet<int>(), played = new HashSet<int>();
         public Dictionary<int, int> sideOf = new Dictionary<int, int>();
         public bool done; public int pendPen = -1;
+        public bool ko; public int psH = -1, psA = -1;   // кубковый матч и серия пенальти
+        public int Winner => hg > ag ? hId : ag > hg ? aId : psH > psA ? hId : psA > psH ? aId : -1;
+        public string PsText => psH >= 0 ? $"{psH}:{psA}" : "";
         public int Goals(int side) => side == 0 ? hg : ag;
         public int Team(int side) => side == 0 ? hId : aId;
         public int Poss => possN > 0 ? (int)Math.Round(possH / possN * 100) : 50;
@@ -92,7 +95,12 @@ namespace ElitePitch.Core
             Fatigue(); Injuries();
             for (int sd = 0; sd < 2; sd++) if (Team(sd) != C.S.my || autoMine) AiSubs(sd);
             if (min == 45) ev.Add(new MatchEvent { min = 45, type = Ev.Half, side = -1, text = "Перерыв" });
-            if (min >= 90 && pendPen < 0) { done = true; ev.Add(new MatchEvent { min = 90, type = Ev.Full, side = -1, text = "Финальный свисток" }); }
+            if (min >= 90 && pendPen < 0)
+            {
+                done = true;
+                if (ko && hg == ag) Shootout();
+                ev.Add(new MatchEvent { min = 90, type = Ev.Full, side = -1, text = "Финальный свисток" });
+            }
         }
 
         public void SimToEnd(bool autoMine) { int guard = 0; while (!done && guard++ < 200) SimMinute(autoMine); }
@@ -180,6 +188,35 @@ namespace ElitePitch.Core
                 if (gk != null) { gk.saves++; sv[gkId] = (sv.TryGetValue(gkId, out var v) ? v : 0) + 1; }
                 ev.Add(new MatchEvent { min = min, type = Ev.PenMiss, side = sd, pid = tk, big = true, text = gk != null ? $"{gk.name} отбивает пенальти! Не забил {p.name}" : $"{p.name} не забивает пенальти" });
             }
+        }
+
+        void Shootout()
+        {
+            var tk = new List<Player>[2]; var gk = new Player[2];
+            for (int sd = 0; sd < 2; sd++)
+            {
+                tk[sd] = x[sd].Where(id => id >= 0).Select(P).OrderByDescending(p => p.ovr + (p.pos == "FWD" ? 4 : p.pos == "MID" ? 2 : p.pos == "GK" ? -30 : 0)).ToList();
+                gk[sd] = x[sd][0] >= 0 ? P(x[sd][0]) : null;
+                if (tk[sd].Count == 0) tk[sd].Add(P(C.T(Team(sd)).squad[0]));
+            }
+            int[] sc = new int[2]; int kick = 0;
+            Func<int, bool> shoot = sd =>
+            {
+                var p = tk[sd][kick % tk[sd].Count]; var g = gk[1 - sd];
+                float pr = Clamp(.76f + (p.ovr - 75) * .006f - (g != null ? (g.ovr - 75) * .005f : -.2f), .55f, .92f);
+                return Rng.F() < pr;
+            };
+            for (kick = 0; kick < 5; kick++)
+            {
+                for (int sd = 0; sd < 2; sd++) { if (shoot(sd)) sc[sd]++; }
+                int left = 4 - kick; if (Math.Abs(sc[0] - sc[1]) > left) { kick++; break; }
+            }
+            int guard = 0;
+            while (sc[0] == sc[1] && guard++ < 30) { bool a = shoot(0), b = shoot(1); if (a) sc[0]++; if (b) sc[1]++; kick++; }
+            if (sc[0] == sc[1]) sc[Rng.I(0, 1)]++;
+            psH = sc[0]; psA = sc[1];
+            int win = psH > psA ? 0 : 1;
+            ev.Add(new MatchEvent { min = 90, type = Ev.Shootout, side = win, big = true, text = $"Серия пенальти {psH}:{psA} — дальше проходит {C.T(Team(win)).name}" });
         }
 
         void Fatigue()

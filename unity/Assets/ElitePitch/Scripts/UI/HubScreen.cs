@@ -11,7 +11,7 @@ namespace ElitePitch.UI
     public class HubScreen : Page
     {
         public static string Tab = "overview";
-        static readonly (string id, string name)[] Tabs = { ("overview", "Обзор"), ("squad", "Состав"), ("table", "Таблица"), ("calendar", "Матчи"), ("stats", "Лучшие") };
+        static readonly (string id, string name)[] Tabs = { ("overview", "Обзор"), ("squad", "Состав"), ("comp", "Турниры"), ("calendar", "Матчи"), ("transfers", "Трансферы") };
         VisualElement content, tabsRow, playBtn;
         ScrollView scroll;
         int selSlot = -1;
@@ -25,7 +25,8 @@ namespace ElitePitch.UI
             U.Crest(top, t, 96);
             var ti = U.E(top, "grow"); ti.style.marginLeft = 26;
             U.L(ti, t.name, "top-name ell");
-            U.L(ti, $"{C.MyL.name} · {C.SeasonLabel()} · {(C.S.seasonDone ? "сезон завершён" : $"тур {C.S.round + 1} из {C.Rounds}")}", "top-sub ell");
+            var nmx = C.MyNext;
+            U.L(ti, $"{C.MyL.name} · {C.SeasonLabel()} · {(C.S.seasonDone || nmx == null ? "сезон завершён" : nmx.compShort)}", "top-sub ell");
             var mcol = U.E(top); mcol.style.alignItems = Align.FlexEnd;
             U.L(mcol, Career.Money(C.S.budget), "money"); U.L(mcol, "бюджет", "t-xs");
             var menu = U.E(top, "icon-btn"); menu.style.alignItems = Align.Center;
@@ -72,9 +73,9 @@ namespace ElitePitch.UI
             switch (Tab)
             {
                 case "squad": Squad(body); break;
-                case "table": Table(body, false); break;
+                case "comp": Comps(body); break;
                 case "calendar": Calendar(body); break;
-                case "stats": Stats(body); break;
+                case "transfers": Transfers(body); break;
                 default: Overview(body); break;
             }
             U.Space(content, 40);
@@ -83,12 +84,19 @@ namespace ElitePitch.UI
         // ---------- обзор ----------
         void Overview(VisualElement c)
         {
-            var f = C.MyNext;
+            var nm = C.MyNext; var f = nm?.f;
+            if (C.S.offers.Count > 0)
+            {
+                var oc = U.E(c, "card row"); oc.style.borderTopColor = oc.style.borderBottomColor = oc.style.borderLeftColor = oc.style.borderRightColor = Gfx.Hex("#F2C230");
+                U.L(oc, $"Предложений о покупке ваших игроков: {C.S.offers.Count}", "grow wrap"); U.L(oc, "›", "h2 gold");
+                U.Tap(oc, () => { tSeg = "offers"; SetTab("transfers"); });
+            }
             if (f != null)
             {
                 var card = U.E(c, "card card-hero"); card.style.backgroundImage = new StyleBackground(Gfx.Gradient("#1E5A3A", "#0F2A1B"));
                 var head = U.E(card, "row"); head.style.justifyContent = Justify.SpaceBetween;
-                U.L(head, "Следующий матч", "t-sm gold"); U.L(head, $"Тур {C.S.round + 1} · {Career.FmtDate(C.RoundDate(C.S.round))}", "t-sm");
+                U.L(head, nm.cup ? nm.compShort : "Следующий матч", "t-sm gold"); U.L(head, $"{(nm.cup ? "" : nm.compShort + " · ")}{Career.FmtDate(nm.date)}", "t-sm");
+                if (nm.cup) card.style.backgroundImage = new StyleBackground(Gfx.Gradient(nm.c1, "#0F2A1B"));
                 var vs = U.E(card, "row"); vs.style.marginTop = 26;
                 TeamCol(vs, C.T(f.h), f.h == C.S.my ? "дома" : "");
                 var mid = U.E(vs, "center"); mid.style.width = 160; U.LC(mid, "VS", "h2 muted");
@@ -237,28 +245,51 @@ namespace ElitePitch.UI
                 var k2 = U.E(s, "card row"); k2.style.paddingLeft = k2.style.paddingRight = 6;
                 Kpi(k2, p.rn > 0 ? p.Rating.ToString("0.00") : "—", "ср. оценка"); Kpi(k2, $"{Mathf.RoundToInt(p.fit)}%", "свежесть"); Kpi(k2, p.pot.ToString(), "потенциал"); Kpi(k2, p.cGoals.ToString(), "голов за карьеру");
                 if (p.inj > 0) U.L(s, $"Травма: пропустит ещё {p.inj} {Career.Plural(p.inj, "тур", "тура", "туров")}.", "red wrap gap");
-                U.Btn(s, "Закрыть", () => App.I.CloseModal(), "btn-gold");
+                if (p.team == C.S.my)
+                {
+                    float sp = C.SellPrice(p); string block = C.SellBlock(p);
+                    U.Btn(s, $"Продать за {Career.Money(sp)}", () =>
+                    {
+                        if (block != null) { App.I.Toast(block); return; }
+                        var buyer = C.FindBuyer(p, sp); if (buyer == null) { App.I.Toast("Сейчас никто не готов купить игрока"); return; }
+                        C.Sell(p, buyer, sp); App.I.Save(); App.I.CloseModal(); App.I.Toast($"{p.name} продан в «{buyer.name}» за {Career.Money(sp)}"); Render();
+                    });
+                }
+                else
+                {
+                    float price = C.AskPrice(p); string block = C.BuyBlock(p);
+                    U.L(s, $"Стоимость {Career.Money(Career.Value(p))} · клуб просит {Career.Money(price)}" + (C.IsKey(p) ? " (ключевой игрок)" : ""), "t-sm wrap gap-s");
+                    U.Btn(s, $"Купить за {Career.Money(price)}", () =>
+                    {
+                        if (block != null) { App.I.Toast(block); return; }
+                        C.Buy(p); App.I.Save(); App.I.CloseModal(); App.I.Sfx.Cheer(); App.I.Toast($"{p.name} теперь в вашем клубе!"); Render();
+                    }, block == null ? "btn-gold" : "");
+                    if (block != null) U.L(s, block, "t-sm red wrap gap");
+                }
+                U.Btn(s, "Закрыть", () => App.I.CloseModal(), p.team == C.S.my ? "btn-gold" : "btn-ghost");
             });
         }
 
         // ---------- таблица ----------
-        void Table(VisualElement c, bool mini)
+        void Table(VisualElement c, bool mini, string lid = null)
         {
-            var st = C.Standings(); int myI = st.FindIndex(x => x.id == C.S.my);
+            lid = lid ?? C.S.lg; var lg = C.L(lid);
+            var st = C.Standings(lid); int myI = st.FindIndex(x => x.id == C.S.my);
             var card = U.E(c, "card card-tight");
-            var h = U.E(card, "card-head"); U.L(h, mini ? "Турнирная таблица" : $"{C.MyL.name}, {C.MyL.country}", "h3"); if (mini) { var all = U.L(h, "Вся таблица ›", "t-sm gold"); U.Tap(h, () => SetTab("table")); }
+            var h = U.E(card, "card-head"); U.L(h, mini ? "Турнирная таблица" : $"{lg.name}, {lg.country}", "h3"); if (mini) { U.L(h, "Вся таблица ›", "t-sm gold"); U.Tap(h, () => { cSeg = "league"; SetTab("comp"); }); }
             var th = U.E(card, "th"); U.L(th, "#", "th-l").style.width = 60; U.L(th, "Клуб", "th-l grow");
             if (!mini) { U.L(th, "И", "th-l num"); U.L(th, "В", "th-l num"); U.L(th, "Н", "th-l num"); U.L(th, "П", "th-l num"); }
             U.L(th, "Мячи", "th-l num-w"); U.L(th, "О", "th-l num");
             IEnumerable<int> idx = Enumerable.Range(0, st.Count);
             if (mini) { int from = Mathf.Clamp(myI - 2, 0, Mathf.Max(0, st.Count - 5)); idx = Enumerable.Range(from, Mathf.Min(5, st.Count)); }
+            int down = lg.down; int up = lg.tier == 2 ? (C.S.leagues.FirstOrDefault(x => x.sub == lid)?.down ?? 0) : 0;
             var L = idx.ToList(); int n = st.Count;
             foreach (var i in L)
             {
                 var r = st[i]; var t = C.T(r.id);
                 var row = U.E(card, "li" + (r.id == C.S.my ? " mine" : "") + (i == L.Last() ? " li-last" : "")); row.style.minHeight = 96; row.style.paddingTop = row.style.paddingBottom = 14;
                 var pos = U.LB(row, (i + 1).ToString(), ""); pos.style.width = 60;
-                if (i == 0) pos.style.color = Gfx.Hex("#F2C230"); else if (i >= n - 2 && C.MyL.tier == 1) pos.style.color = Gfx.Hex("#EB5A50");
+                if (i == 0 || i < up) pos.style.color = Gfx.Hex(i == 0 ? "#F2C230" : "#3CC173"); else if (down > 0 && i >= n - down) pos.style.color = Gfx.Hex("#EB5A50");
                 U.Crest(row, t, 52).style.marginRight = 18;
                 U.L(row, t.name, (r.id == C.S.my ? "b " : "") + "grow ell").style.fontSize = 32;
                 if (!mini) { U.L(row, r.p.ToString(), "num t-sm"); U.L(row, r.w.ToString(), "num t-sm"); U.L(row, r.d.ToString(), "num t-sm"); U.L(row, r.l.ToString(), "num t-sm"); }
@@ -271,24 +302,36 @@ namespace ElitePitch.UI
         {
             var card = U.E(c, "card card-tight");
             var h = U.E(card, "card-head"); U.L(h, $"Матчи клуба, {C.SeasonLabel()}", "h3");
-            for (int r = 0; r < C.S.sched.Count; r++)
+            int shownNext = 0;
+            for (int di = 0; di < C.S.days.Count; di++)
             {
-                var f = C.S.sched[r].fx.FirstOrDefault(x => x.h == C.S.my || x.a == C.S.my); if (f == null) continue;
+                var d = C.S.days[di]; Fixture f = null; string label, sub = Career.FmtDate(C.DayDate(di)); string cupColor = null;
+                if (d.t == "L") { f = C.MyLS.sched[d.i].fx.FirstOrDefault(x => x.h == C.S.my || x.a == C.S.my); label = $"Тур {d.i + 1}"; }
+                else
+                {
+                    var cs = C.Cup(d.cup); if (cs == null || d.i >= cs.rounds.Count) continue;
+                    f = cs.rounds[d.i].fx.FirstOrDefault(x => x.h == C.S.my || x.a == C.S.my); label = cs.shortName; sub = cs.rounds[d.i].name; cupColor = cs.c1;
+                }
+                if (f == null) continue;
                 bool home = f.h == C.S.my; var opp = C.T(home ? f.a : f.h);
-                var row = U.E(card, "li" + (r == C.S.round && !C.S.seasonDone ? " mine" : "")); row.style.minHeight = 104;
-                var rc = U.E(row); rc.style.width = 160; U.LB(rc, $"Тур {r + 1}", ""); U.L(rc, Career.FmtDate(C.RoundDate(r)), "t-xs");
+                bool isNext = di == C.S.day && !C.S.seasonDone;
+                var row = U.E(card, "li" + (isNext ? " mine" : "")); row.style.minHeight = 104;
+                var rc = U.E(row); rc.style.width = 190; var ll = U.LB(rc, label, "ell"); U.L(rc, sub, "t-xs ell");
+                if (cupColor != null) ll.style.color = Gfx.Hex("#F2C230");
                 var hb = U.E(row, "badge"); hb.style.backgroundColor = Gfx.Hex(home ? "#2D4B3B" : "#1B3528"); U.L(hb, home ? "Д" : "Г", "badge-l"); hb.style.minWidth = 56; hb.style.marginRight = 20;
                 U.Crest(row, opp, 52).style.marginRight = 18;
                 U.L(row, opp.name, "grow ell");
                 if (f.played)
                 {
-                    int gf = home ? f.hg : f.ag, ga = home ? f.ag : f.hg; string res = gf > ga ? "W" : gf == ga ? "D" : "L";
-                    U.LC(row, $"{gf}:{ga}", "h3");
+                    int gf = home ? f.hg : f.ag, ga = home ? f.ag : f.hg;
+                    string res = d.t == "C" ? (f.w == C.S.my ? "W" : "L") : gf > ga ? "W" : gf == ga ? "D" : "L";
+                    U.LC(row, $"{gf}:{ga}" + (f.ps != "" ? "*" : ""), "h3");
                     var b = U.E(row, "res res-" + res); U.L(b, res == "W" ? "В" : res == "D" ? "Н" : "П", "res-l");
                     var ff = f; U.Tap(row, () => FixtureCard(ff));
                 }
-                else U.L(row, r == C.S.round ? "следующий" : "", "t-xs gold");
+                else if (isNext && shownNext++ == 0) U.L(row, "следующий", "t-xs gold");
             }
+            U.L(c, "* — победа или поражение в серии пенальти", "t-xs").style.marginTop = 4;
         }
 
         void FixtureCard(Fixture f)
@@ -297,7 +340,8 @@ namespace ElitePitch.UI
             {
                 var sb = U.E(s, "row gap");
                 var a = U.E(sb, "sb-team"); U.Crest(a, C.T(f.h), 110); U.LB(a, C.T(f.h).name, "sb-name");
-                U.LC(sb, $"{f.hg}:{f.ag}", "sb-score");
+                var scl = U.LC(sb, $"{f.hg}:{f.ag}", "sb-score");
+                if (f.ps != "") U.L(s, $"Серия пенальти {f.ps}", "t-sm gold mid gap-s");
                 var b = U.E(sb, "sb-team"); U.Crest(b, C.T(f.a), 110); U.LB(b, C.T(f.a).name, "sb-name");
                 if (!string.IsNullOrEmpty(f.scorers))
                     foreach (var g in f.scorers.Split(';'))
@@ -314,10 +358,11 @@ namespace ElitePitch.UI
         // ---------- лучшие ----------
         void Stats(VisualElement c)
         {
+            U.L(c, "Лучшие игроки лиги", "h3 gap-s");
             var pl = C.MyL.teams.SelectMany(t => C.T(t).squad).Select(C.P).ToList();
             Top(c, "Бомбардиры", pl.Where(p => p.goals > 0).OrderByDescending(p => p.goals).ThenByDescending(p => p.Rating).Take(10), p => p.goals.ToString());
             Top(c, "Ассистенты", pl.Where(p => p.assists > 0).OrderByDescending(p => p.assists).ThenByDescending(p => p.Rating).Take(10), p => p.assists.ToString());
-            Top(c, "Средняя оценка", pl.Where(p => p.rn >= Math.Max(3, C.S.round / 3)).OrderByDescending(p => p.Rating).Take(10), p => p.Rating.ToString("0.00"));
+            Top(c, "Средняя оценка", pl.Where(p => p.rn >= Math.Max(3, C.LeagueRound / 3)).OrderByDescending(p => p.Rating).Take(10), p => p.Rating.ToString("0.00"));
             if (C.S.history.Count > 0 || C.S.trophies.Count > 0)
             {
                 var card = U.E(c, "card card-tight"); var h = U.E(card, "card-head"); U.L(h, "История", "h3");
@@ -342,6 +387,121 @@ namespace ElitePitch.UI
             }
         }
 
+        // ---------- турниры: лига, кубки, лучшие, другие лиги ----------
+        static string cSeg = "league", cLeague = null; static string tSeg = "market", tPos = null; static bool tAfford = true;
+
+        void Comps(VisualElement c)
+        {
+            var chips = U.E(c, "chips gap-s");
+            U.Chip(chips, C.MyL.name, cSeg == "league", () => { cSeg = "league"; Render(); });
+            foreach (var cs in C.S.cups) { var id = cs.id; U.Chip(chips, cs.shortName, cSeg == "cup:" + id, () => { cSeg = "cup:" + id; Render(); }); }
+            U.Chip(chips, "Лучшие", cSeg == "stats", () => { cSeg = "stats"; Render(); });
+            U.Chip(chips, "Другие лиги", cSeg == "other", () => { cSeg = "other"; Render(); });
+            U.Space(c, 10);
+            if (cSeg == "stats") Stats(c);
+            else if (cSeg.StartsWith("cup:")) CupView(c, C.Cup(cSeg.Substring(4)));
+            else if (cSeg == "other")
+            {
+                var lc = U.E(c, "chips gap-s");
+                if (cLeague == null || cLeague == C.S.lg) cLeague = C.S.leagues.First(l => l.id != C.S.lg).id;
+                foreach (var l in C.S.leagues.Where(l => l.id != C.S.lg)) { var id = l.id; U.Chip(lc, $"{l.name} · {l.code}", cLeague == id, () => { cLeague = id; Render(); }); }
+                Table(c, false, cLeague);
+            }
+            else Table(c, false);
+        }
+
+        void CupView(VisualElement c, CupState cs)
+        {
+            if (cs == null) { cSeg = "league"; Table(c, false); return; }
+            var hero = U.E(c, "card card-hero"); hero.style.backgroundImage = new StyleBackground(Gfx.Gradient(cs.c1, "#0F2017"));
+            var hr = U.E(hero, "row");
+            var cup = U.E(hr); cup.style.width = 110; cup.style.height = 128; cup.style.backgroundImage = new StyleBackground(Gfx.Trophy());
+            var hi = U.E(hr, "grow"); hi.style.marginLeft = 26; U.L(hi, cs.name, "h2 wrap");
+            bool inCup = cs.alive.Contains(C.S.my) && cs.winner < 0;
+            string state = cs.winner >= 0 ? $"Победитель: {C.T(cs.winner).name}" : inCup ? $"Вы в турнире · осталось {cs.alive.Count} команд" : $"Вы выбыли · осталось {cs.alive.Count} команд";
+            U.L(hi, state, "t-sm wrap");
+            U.L(hi, $"{cs.total} участников · призовые победителю {Career.Money(cs.pz * 3 + .2f)}", "t-xs");
+            for (int k = cs.rounds.Count - 1; k >= 0; k--)
+            {
+                var rd = cs.rounds[k];
+                var card = U.E(c, "card card-tight"); var h = U.E(card, "card-head"); U.L(h, Cap(rd.name), "h3"); U.L(h, rd.done ? "сыграно" : "впереди", "t-sm " + (rd.done ? "" : "gold"));
+                var list = rd.fx.OrderByDescending(f => f.h == C.S.my || f.a == C.S.my).ToList();
+                foreach (var f in list)
+                {
+                    bool mine = f.h == C.S.my || f.a == C.S.my;
+                    var row = U.E(card, "li" + (mine ? " mine" : "")); row.style.minHeight = 90; row.style.paddingTop = row.style.paddingBottom = 10;
+                    var a = U.L(row, C.T(f.h).name, "grow ell right"); a.style.fontSize = 30; if (f.played && f.w == f.h) U.SetFont(a, U.Bold);
+                    var sc = U.LC(row, f.played ? $"{f.hg}:{f.ag}" : "–", "h3 mid"); sc.style.width = 170;
+                    if (f.ps != "") { sc.text = $"{f.hg}:{f.ag}\nпен. {f.ps}"; sc.style.fontSize = 30; }
+                    var b = U.L(row, C.T(f.a).name, "grow ell"); b.style.fontSize = 30; if (f.played && f.w == f.a) U.SetFont(b, U.Bold);
+                }
+                if (rd.byes.Count > 0) { var row = U.E(card, "li li-last"); U.L(row, $"Без игры проходят: {rd.byes.Count} команд" + (rd.byes.Contains(C.S.my) ? ", в том числе ваша" : ""), "t-sm wrap"); }
+            }
+        }
+
+        static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpper(s[0]) + s.Substring(1);
+
+        // ---------- трансферы ----------
+        void Transfers(VisualElement c)
+        {
+            var k = U.E(c, "card row"); k.style.paddingLeft = k.style.paddingRight = 10;
+            Kpi(k, Career.Money(C.S.budget), "бюджет"); Kpi(k, C.My.squad.Count.ToString(), "в составе"); Kpi(k, C.S.bought.ToString(), "куплено"); Kpi(k, C.S.sold.ToString(), "продано");
+            var seg = U.E(c, "chips gap-s");
+            U.Chip(seg, "Рынок", tSeg == "market", () => { tSeg = "market"; Render(); });
+            U.Chip(seg, "Продать", tSeg == "sell", () => { tSeg = "sell"; Render(); });
+            U.Chip(seg, $"Предложения{(C.S.offers.Count > 0 ? " · " + C.S.offers.Count : "")}", tSeg == "offers", () => { tSeg = "offers"; Render(); });
+            if (tSeg == "sell") { SellList(c); return; }
+            if (tSeg == "offers") { Offers(c); return; }
+            var pc = U.E(c, "chips");
+            foreach (var (code, name) in new[] { ((string)null, "Все"), ("GK", "ВР"), ("DEF", "ЗЩ"), ("MID", "ПЗ"), ("FWD", "НП") })
+            { var cc = code; U.Chip(pc, name, tPos == code, () => { tPos = cc; Render(); }); }
+            U.Chip(pc, "По карману", tAfford, () => { tAfford = !tAfford; Render(); });
+            U.Space(c, 10);
+            var list = C.Market(tPos, tAfford, 50); int avg = C.TeamRating(C.My);
+            if (list.Count == 0) { var e = U.E(c, "card"); U.L(e, "Нет подходящих игроков. Снимите фильтр «По карману» или продайте кого-нибудь.", "t-sm wrap"); return; }
+            var card = U.E(c, "card card-tight");
+            for (int i = 0; i < list.Count; i++)
+            {
+                var p = list[i]; var t = C.T(p.team);
+                var row = U.E(card, "li" + (i == list.Count - 1 ? " li-last" : ""));
+                U.PosBadge(row, p.pos);
+                var info = U.E(row, "grow"); info.style.marginLeft = 22; U.LB(info, p.name, "ell"); U.L(info, $"{t.name} · {p.age} лет", "t-xs ell");
+                var pr = U.E(row); pr.style.alignItems = Align.FlexEnd; pr.style.marginRight = 20; U.LB(pr, Career.Money(C.AskPrice(p)), "green"); U.L(pr, C.IsKey(p) ? "ключевой" : "цена", "t-xs");
+                U.Ovr(row, p.ovr, avg);
+                var pp = p; U.Tap(row, () => PlayerCard(pp));
+            }
+        }
+
+        void SellList(VisualElement c)
+        {
+            var card = U.E(c, "card card-tight"); var list = C.SortedSquad(C.My); int avg = C.TeamRating(C.My);
+            for (int i = 0; i < list.Count; i++)
+            {
+                var p = list[i]; var row = U.E(card, "li" + (i == list.Count - 1 ? " li-last" : ""));
+                U.PosBadge(row, p.pos);
+                var info = U.E(row, "grow"); info.style.marginLeft = 22; U.LB(info, p.name, "ell"); U.L(info, $"{p.age} лет · {p.apps} матчей", "t-xs");
+                var pr = U.E(row); pr.style.alignItems = Align.FlexEnd; pr.style.marginRight = 20; U.LB(pr, Career.Money(C.SellPrice(p)), "green"); U.L(pr, "продажа", "t-xs");
+                U.Ovr(row, p.ovr, avg);
+                var pp = p; U.Tap(row, () => PlayerCard(pp));
+            }
+        }
+
+        void Offers(VisualElement c)
+        {
+            if (C.S.offers.Count == 0) { var e = U.E(c, "card"); U.L(e, "Пока предложений нет. Клубы присылают их по ходу сезона за ваших лучших игроков.", "t-sm wrap"); return; }
+            foreach (var o in C.S.offers.ToList())
+            {
+                var p = C.P(o.pid); var t = C.T(o.team);
+                var card = U.E(c, "card");
+                var r = U.E(card, "row gap-s"); U.Crest(r, t, 80); var i = U.E(r, "grow"); i.style.marginLeft = 24;
+                U.LB(i, $"«{t.name}» хочет купить", "wrap"); U.L(i, $"{p.name}, {Ref.PosRu(p.pos)}, OVR {p.ovr}, {p.age} лет", "t-sm wrap");
+                U.L(card, $"Предлагают {Career.Money(o.price)} · стоимость игрока {Career.Money(Career.Value(p))}", "green gap-s");
+                var br = U.E(card, "row");
+                var ok = U.Btn(br, "Продать", () => { C.AcceptOffer(o); App.I.Save(); App.I.Sfx.Cheer(); App.I.Toast($"{p.name} продан за {Career.Money(o.price)}"); Render(); }, "btn-gold btn-sm grow"); ok.style.marginRight = 14;
+                U.Btn(br, "Отказать", () => { C.DeclineOffer(o); App.I.Save(); Render(); }, "btn-sm grow");
+            }
+        }
+
         // ---------- действия ----------
         void Play()
         {
@@ -353,7 +513,7 @@ namespace ElitePitch.UI
 
         void Quick()
         {
-            var res = C.FinishRound(null); App.I.Save();
+            var res = C.FinishDay(null); App.I.Save();
             App.I.Show(new ResultScreen(res));
         }
 

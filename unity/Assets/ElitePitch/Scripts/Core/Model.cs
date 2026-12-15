@@ -7,8 +7,9 @@ namespace ElitePitch.Core
     // ---------- исходный мир из world.json ----------
     [Serializable] public class WPlayer { public string n; public string p; public int o; public int a; public int pt; public string np; }
     [Serializable] public class WTeam { public string n; public string c; public float b; public string lg; public string f; public int[] sq; }
-    [Serializable] public class WLeague { public string id; public string n; public string cn; public string code; public string grp; public int tier; public string c1; public string c2; public int cyc; public int[] t; }
-    [Serializable] public class WorldData { public WLeague[] leagues; public WTeam[] teams; public WPlayer[] players; }
+    [Serializable] public class WLeague { public string id; public string n; public string cn; public string code; public string grp; public int tier; public string c1; public string c2; public int cyc; public int down; public string sub; public int[] t; }
+    [Serializable] public class WCup { public string id; public string n; public string sh; public string[] lg; public float f0; public float f1; public string c1; public string c2; public float pz; }
+    [Serializable] public class WorldData { public WLeague[] leagues; public WTeam[] teams; public WPlayer[] players; public WCup[] cups; }
 
     // ---------- состояние карьеры (сохраняется целиком) ----------
     [Serializable]
@@ -34,15 +35,40 @@ namespace ElitePitch.Core
     public class League
     {
         public string id; public string name; public string country; public string code; public string grp; public int tier;
-        public string c1; public string c2; public int cyc = 2; public List<int> teams = new List<int>();
+        public string c1; public string c2; public int cyc = 2; public int down; public string sub = "";
+        public List<int> teams = new List<int>();
     }
+
+    [Serializable]
+    public class CupDef { public string id; public string name; public string shortName; public List<string> lg = new List<string>(); public float f0, f1; public string c1, c2; public float pz; }
 
     [Serializable]
     public class Fixture
     {
         public int h, a; public bool played; public int hg, ag;
         public string scorers = "";   // только для матчей игрока: «12'|0|Имя;…»
+        public int w = -1;            // победитель (для кубков)
+        public string ps = "";        // счёт серии пенальти
     }
+
+    [Serializable]
+    public class LeagueState { public string id; public List<Round> sched = new List<Round>(); public int round; public List<Row> table = new List<Row>(); }
+
+    [Serializable]
+    public class CupRound { public string name; public List<Fixture> fx = new List<Fixture>(); public List<int> byes = new List<int>(); public bool done; }
+
+    [Serializable]
+    public class CupState
+    {
+        public string id; public string name; public string shortName; public string c1, c2; public float pz;
+        public List<int> alive = new List<int>(); public List<CupRound> rounds = new List<CupRound>();
+        public int total; public int winner = -1;
+        public CupRound Cur => rounds.Count > 0 && !rounds[rounds.Count - 1].done ? rounds[rounds.Count - 1] : null;
+    }
+
+    [Serializable] public class Day { public string t = "L"; public int i; public string cup = ""; }   // L — тур лиги, C — раунд кубка
+
+    [Serializable] public class Offer { public int pid; public int team; public float price; }
 
     [Serializable] public class Round { public List<Fixture> fx = new List<Fixture>(); }
 
@@ -59,21 +85,25 @@ namespace ElitePitch.Core
     [Serializable]
     public class GameState
     {
-        public int version = 1;
+        public int version = 2;
         public int season = 1;          // 1 = 2026/27
         public int my;                  // id команды игрока
         public string lg;               // id лиги игрока
-        public int round;               // следующий тур (индекс)
         public float budget;
         public int trust = 80;
-        public List<Round> sched = new List<Round>();
-        public List<Row> table = new List<Row>();
         public List<Player> players = new List<Player>();
         public List<Team> teams = new List<Team>();
         public List<League> leagues = new List<League>();
         public List<string> news = new List<string>();
         public List<string> trophies = new List<string>();
         public List<SeasonRecord> history = new List<SeasonRecord>();
+        public List<LeagueState> ls = new List<LeagueState>();
+        public List<CupDef> cupDefs = new List<CupDef>();
+        public List<CupState> cups = new List<CupState>();
+        public List<Day> days = new List<Day>();
+        public int day;
+        public List<Offer> offers = new List<Offer>();
+        public int bought, sold;
         public bool seasonDone;
         public int nextId;
         public float ovr0;

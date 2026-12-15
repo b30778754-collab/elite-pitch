@@ -242,6 +242,7 @@ namespace ElitePitch.UI
                 if (!HasSave) return false;
                 var s = JsonUtility.FromJson<GameState>(File.ReadAllText(SavePath));
                 if (s == null || s.teams == null || s.teams.Count == 0) return false;
+                if (s.version < 2 || s.ls == null || s.ls.Count == 0) { Toast("Сохранение от старой версии не подходит — начните новую карьеру"); DeleteSave(); return false; }
                 C = new Career(s); return true;
             }
             catch (Exception e) { Debug.LogException(e); return false; }

@@ -25,7 +25,7 @@ namespace ElitePitch.UI
                 U.Btn(col, "Продолжить карьеру", () =>
                 {
                     if (App.I.C != null || App.I.Load()) App.I.Show(new HubScreen());
-                    else App.I.Toast("Сохранение повреждено. Начните новую карьеру.");
+                    else { App.I.Toast("Сохранение не удалось открыть. Начните новую карьеру."); App.I.Show(new MenuScreen()); }
                 }, "btn-gold");
             }
             U.Btn(col, "Новая карьера", () =>
@@ -41,7 +41,7 @@ namespace ElitePitch.UI
             }, has ? "" : "btn-gold");
             U.Btn(col, "Настройки", Settings, "btn-ghost");
             U.Space(col, 60);
-            U.L(col, "Версия Unity · 0.1", "t-xs mid");
+            U.L(col, "Версия 0.2 · Unity", "t-xs mid");
         }
 
         public static void Settings()
