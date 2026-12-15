@@ -59,7 +59,7 @@ namespace ElitePitch.UI
             var links = U.E(c, "row"); links.style.justifyContent = Justify.Center; links.style.marginTop = 30;
             var promo = U.Btn(links, "Промокод", () => App.I.Show(new ShopScreen(() => new MenuScreen(), "promo")), "btn-sm"); promo.style.marginRight = 14;
             U.Btn(links, "Инвентарь", () => App.I.Show(new ShopScreen(() => new MenuScreen(), "inv")), "btn-sm");
-            U.L(c, "Версия 0.5", "t-xs mid").style.marginTop = 24;
+            U.L(c, "Версия 0.6", "t-xs mid").style.marginTop = 24;
             U.Space(c, 220);
 
             // «Новая игра» справа снизу

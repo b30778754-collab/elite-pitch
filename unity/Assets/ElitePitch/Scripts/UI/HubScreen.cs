@@ -195,8 +195,8 @@ namespace ElitePitch.UI
                 if (id >= 0)
                 {
                     var p = C.P(id);
-                    var fc = U.Face(pp, p, sl.role == "GK" ? "#F5C542" : t.color, 88); fc.style.marginRight = 0;
-                    if (slot == selSlot) { fc.style.borderTopColor = fc.style.borderBottomColor = fc.style.borderLeftColor = fc.style.borderRightColor = Gfx.Hex("#F5C542"); fc.style.borderTopWidth = fc.style.borderBottomWidth = fc.style.borderLeftWidth = fc.style.borderRightWidth = 5; }
+                    var fcx = U.Face(pp, p, sl.role == "GK" ? "#F5C542" : t.color, 88); fcx.style.marginRight = 0;
+                    if (slot == selSlot) { fcx.style.borderTopColor = fcx.style.borderBottomColor = fcx.style.borderLeftColor = fcx.style.borderRightColor = Gfx.Hex("#F5C542"); fcx.style.borderTopWidth = fcx.style.borderBottomWidth = fcx.style.borderLeftWidth = fcx.style.borderRightWidth = 5; }
                     U.L(pp, LastName(p.name), "pp-name");
                     var o = U.L(pp, p.ovr.ToString(), "pp-ovr"); U.SetFont(o, U.Bold);
                     if (p.pos != sl.role) o.style.backgroundColor = Gfx.Hex("#D9534F");
