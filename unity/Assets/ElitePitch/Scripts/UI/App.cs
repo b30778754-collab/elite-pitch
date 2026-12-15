@@ -1,0 +1,223 @@
+// Elite Pitch — точка входа. Сама создаёт интерфейс при запуске любой сцены: ничего настраивать в редакторе не нужно.
+using System;
+using System.IO;
+using ElitePitch.Core;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace ElitePitch.UI
+{
+    public abstract class Page
+    {
+        public VisualElement Root;
+        public abstract void Build(VisualElement root);
+        public virtual bool Back() => false;     // true — нажатие «Назад» обработано
+        public virtual void OnShow() { }
+        public virtual void OnHide() { }
+    }
+
+    public class App : MonoBehaviour
+    {
+        public static App I;
+        public Career C;
+        public Sfx Sfx;
+        UIDocument doc;
+        VisualElement root, frame, layer, overlay;
+        Page cur;
+        WorldData world;
+        bool oldInput = true;
+
+        string SavePath => Path.Combine(Application.persistentDataPath, "elite_pitch_save.json");
+        public bool HasSave => File.Exists(SavePath);
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot()
+        {
+            if (I != null) return;
+            var go = new GameObject("Elite Pitch");
+            go.SetActive(false);
+            DontDestroyOnLoad(go);
+            var ps = ScriptableObject.CreateInstance<PanelSettings>();
+            ps.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            ps.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
+            var theme = Resources.Load<ThemeStyleSheet>("ElitePitch/EliteTheme");
+            if (theme != null) ps.themeStyleSheet = theme;
+            var d = go.AddComponent<UIDocument>();
+            d.panelSettings = ps;
+            var app = go.AddComponent<App>();
+            app.panel = ps; app.doc = d;
+            go.SetActive(true);
+        }
+
+        void Awake()
+        {
+            I = this;
+            Application.targetFrameRate = 60;
+            QualitySettings.vSyncCount = 0;
+            if (Application.isMobilePlatform) { UnityEngine.Screen.orientation = ScreenOrientation.Portrait; UnityEngine.Screen.sleepTimeout = SleepTimeout.NeverSleep; }
+            if (Camera.main != null) { Camera.main.clearFlags = CameraClearFlags.SolidColor; Camera.main.backgroundColor = Gfx.Hex("#0A1711"); }
+            Sfx = gameObject.AddComponent<Sfx>();
+            U.Body = Resources.Load<Font>("ElitePitch/Fonts/GolosText-500");
+            U.Bold = Resources.Load<Font>("ElitePitch/Fonts/GolosText-700");
+            U.Cond = Resources.Load<Font>("ElitePitch/Fonts/FiraSansExtraCondensed-800");
+            U.CondMid = Resources.Load<Font>("ElitePitch/Fonts/FiraSansExtraCondensed-600");
+            if (panel != null) ApplyScale(panel);
+        }
+
+        PanelSettings panel; int lastW, lastH;
+
+        void ApplyScale(PanelSettings ps)
+        {
+            bool portrait = UnityEngine.Screen.height >= UnityEngine.Screen.width;
+            ps.referenceResolution = portrait ? new Vector2Int(1080, 1920) : new Vector2Int(1920, 1080);
+            ps.match = portrait ? 0f : 1f;
+            lastW = UnityEngine.Screen.width; lastH = UnityEngine.Screen.height;
+        }
+
+        void Start()
+        {
+            if (doc == null) doc = GetComponent<UIDocument>();
+            root = doc.rootVisualElement;
+            root.Clear();
+            var uss = Resources.Load<StyleSheet>("ElitePitch/elite");
+            if (uss != null) root.styleSheets.Add(uss);
+            root.AddToClassList("ep-root");
+            U.SetFont(root, U.Body);
+            var bg = U.E(root, "ep-bg"); bg.style.backgroundImage = new StyleBackground(Gfx.Stadium(false)); bg.pickingMode = PickingMode.Ignore;
+            frame = U.E(root, "ep-frame");
+            layer = U.E(frame); layer.style.flexGrow = 1;
+            overlay = U.E(frame); overlay.style.position = Position.Absolute; overlay.style.left = 0; overlay.style.right = 0; overlay.style.top = 0; overlay.style.bottom = 0; overlay.pickingMode = PickingMode.Ignore;
+            root.RegisterCallback<NavigationCancelEvent>(e => GoBack());
+            ApplySafeArea();
+            Show(new MenuScreen());
+        }
+
+        void ApplySafeArea()
+        {
+            if (frame == null) return;
+            var sa = UnityEngine.Screen.safeArea; float h = UnityEngine.Screen.height;
+            if (h <= 0) return;
+            float k = (panel.referenceResolution.y) / h;
+            if (panel.match < .5f) k = panel.referenceResolution.x / (float)UnityEngine.Screen.width;
+            frame.style.paddingTop = (h - sa.yMax) * k;
+            frame.style.paddingBottom = sa.yMin * k;
+        }
+
+        void Update()
+        {
+            if (panel != null && (UnityEngine.Screen.width != lastW || UnityEngine.Screen.height != lastH)) { ApplyScale(panel); ApplySafeArea(); }
+            if (oldInput)
+            {
+                try { if (Input.GetKeyDown(KeyCode.Escape)) GoBack(); }
+                catch (InvalidOperationException) { oldInput = false; }   // в проекте включена только новая система ввода
+            }
+        }
+
+        float lastBack;
+        void GoBack()
+        {
+            if (Time.unscaledTime - lastBack < .25f) return; lastBack = Time.unscaledTime;
+            if (CloseModal()) return;
+            if (cur != null && cur.Back()) return;
+            if (cur is MenuScreen) Application.Quit();
+        }
+
+        // ---------- экраны ----------
+        public void Show(Page s)
+        {
+            var old = cur; cur = s;
+            if (old != null)
+            {
+                old.OnHide(); var oldRoot = old.Root; oldRoot.pickingMode = PickingMode.Ignore;
+                oldRoot.RemoveFromClassList("in"); oldRoot.AddToClassList("out");
+                oldRoot.schedule.Execute(() => oldRoot.RemoveFromHierarchy()).StartingIn(200);
+            }
+            CloseModal();
+            var r = U.E(layer, "screen"); s.Root = r;
+            s.Build(r);
+            r.schedule.Execute(() => r.AddToClassList("in")).StartingIn(old != null ? 90 : 30);
+            s.OnShow();
+        }
+
+        // ---------- окна и подсказки ----------
+        VisualElement modal;
+        public VisualElement Modal(Action<VisualElement> build)
+        {
+            CloseModal();
+            var back = U.E(overlay, "modal-back"); back.pickingMode = PickingMode.Position; overlay.pickingMode = PickingMode.Position;
+            var sheet = U.E(back, "sheet");
+            back.RegisterCallback<ClickEvent>(e => { if (e.target == back) CloseModal(); });
+            build(sheet);
+            modal = back;
+            back.schedule.Execute(() => back.AddToClassList("in")).StartingIn(20);
+            return sheet;
+        }
+
+        public bool CloseModal()
+        {
+            if (modal == null) return false;
+            var m = modal; modal = null; m.RemoveFromClassList("in"); m.pickingMode = PickingMode.Ignore;
+            m.schedule.Execute(() => { m.RemoveFromHierarchy(); if (modal == null) overlay.pickingMode = PickingMode.Ignore; }).StartingIn(260);
+            return true;
+        }
+
+        public void Later(Action a, long ms) { root.schedule.Execute(a).StartingIn(ms); }
+
+        public void Toast(string text)
+        {
+            var t = U.E(root, "toast"); t.pickingMode = PickingMode.Ignore; U.L(t, text, "wrap");
+            t.schedule.Execute(() => t.AddToClassList("in")).StartingIn(20);
+            t.schedule.Execute(() => t.RemoveFromClassList("in")).StartingIn(2300);
+            t.schedule.Execute(() => t.RemoveFromHierarchy()).StartingIn(2700);
+        }
+
+        // ---------- мир и сохранения ----------
+        public WorldData World
+        {
+            get
+            {
+                if (world == null)
+                {
+                    var ta = Resources.Load<TextAsset>("ElitePitch/world");
+                    world = JsonUtility.FromJson<WorldData>(ta.text);
+                }
+                return world;
+            }
+        }
+
+        public void NewCareer(int teamId)
+        {
+            var s = Career.FromWorld(World);
+            C = new Career(s); C.Start(teamId); Save();
+        }
+
+        public void Save()
+        {
+            if (C == null) return;
+            try
+            {
+                C.S.savedAt = DateTime.UtcNow.Ticks;
+                var tmp = SavePath + ".tmp"; File.WriteAllText(tmp, JsonUtility.ToJson(C.S));
+                if (File.Exists(SavePath)) File.Delete(SavePath);
+                File.Move(tmp, SavePath);
+            }
+            catch (Exception e) { Debug.LogException(e); Toast("Не удалось сохранить игру"); }
+        }
+
+        public bool Load()
+        {
+            try
+            {
+                if (!HasSave) return false;
+                var s = JsonUtility.FromJson<GameState>(File.ReadAllText(SavePath));
+                if (s == null || s.teams == null || s.teams.Count == 0) return false;
+                C = new Career(s); return true;
+            }
+            catch (Exception e) { Debug.LogException(e); return false; }
+        }
+
+        public void DeleteSave() { try { if (HasSave) File.Delete(SavePath); } catch { } C = null; }
+
+        void OnApplicationPause(bool p) { if (p) Save(); }
+    }
+}

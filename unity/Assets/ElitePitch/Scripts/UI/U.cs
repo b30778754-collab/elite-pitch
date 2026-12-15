@@ -1,0 +1,116 @@
+// Elite Pitch — маленькие помощники для построения интерфейса из кода
+using System;
+using ElitePitch.Core;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace ElitePitch.UI
+{
+    public static class U
+    {
+        public static Font Body, Bold, Cond, CondMid;
+
+        public static VisualElement E(VisualElement parent, string cls = null)
+        {
+            var e = new VisualElement(); if (!string.IsNullOrEmpty(cls)) foreach (var c in cls.Split(' ')) e.AddToClassList(c);
+            parent?.Add(e); return e;
+        }
+
+        public static Label L(VisualElement parent, string text, string cls = null)
+        {
+            var l = new Label(text); if (!string.IsNullOrEmpty(cls)) foreach (var c in cls.Split(' ')) l.AddToClassList(c);
+            l.pickingMode = PickingMode.Ignore;
+            if (cls != null)
+            {
+                if (cls.Contains("h-") || cls.Contains("h1") || cls.Contains("h2") || cls.Contains("h3") || cls.Contains("kpi-v") || cls.Contains("sb-score") || cls.Contains("menu-title") || cls.Contains("goal-word") || cls.Contains("ovr-l") || cls.Contains("pp-num") || cls.Contains("crest-txt") || cls.Contains("top-name") || cls.Contains("ev-min"))
+                    SetFont(l, Cond);
+                else if (cls.Contains("btn-label") || cls.Contains("badge-l") || cls.Contains("chip-label") || cls.Contains("res-l") || cls.Contains("money") || cls.Contains("ev-tag-l") || cls.Contains("avatar-l") || cls.Contains("pp-ovr") || cls.Contains("b "))
+                    SetFont(l, Bold);
+            }
+            parent?.Add(l); return l;
+        }
+
+        public static Label LB(VisualElement parent, string text, string cls = null) { var l = L(parent, text, cls); SetFont(l, Bold); return l; }
+        public static Label LC(VisualElement parent, string text, string cls = null) { var l = L(parent, text, cls); SetFont(l, Cond); return l; }
+
+        public static void SetFont(VisualElement e, Font f) { if (f != null) e.style.unityFontDefinition = FontDefinition.FromFont(f); }
+
+        /// Нажимаемый элемент: подсветка при нажатии, звук, действие. Не захватывает указатель, поэтому список можно прокручивать.
+        public static void Tap(VisualElement el, Action action, bool sound = true)
+        {
+            el.AddToClassList("tap");
+            Vector2 start = Vector2.zero; bool down = false;
+            el.RegisterCallback<PointerDownEvent>(e => { down = true; start = e.position; el.AddToClassList("pressed"); });
+            el.RegisterCallback<PointerMoveEvent>(e => { if (down && ((Vector2)e.position - start).sqrMagnitude > 900) { down = false; el.RemoveFromClassList("pressed"); } });
+            el.RegisterCallback<PointerLeaveEvent>(e => { el.RemoveFromClassList("pressed"); });
+            el.RegisterCallback<PointerUpEvent>(e => { el.RemoveFromClassList("pressed"); });
+            el.RegisterCallback<ClickEvent>(e =>
+            {
+                if (!down) return; down = false; e.StopPropagation();
+                if (sound) App.I.Sfx.Click();
+                try { action?.Invoke(); } catch (Exception ex) { Debug.LogException(ex); }
+            });
+        }
+
+        public static VisualElement Btn(VisualElement parent, string text, Action action, string cls = "")
+        {
+            var b = E(parent, "btn " + cls); L(b, text, "btn-label"); Tap(b, action); return b;
+        }
+
+        public static VisualElement Chip(VisualElement parent, string text, bool on, Action action)
+        {
+            var c = E(parent, "chip" + (on ? " on" : "")); L(c, text, "chip-label"); Tap(c, action); return c;
+        }
+
+        public static void FadeIn(VisualElement e, long delayMs = 20)
+        {
+            e.AddToClassList("fade");
+            e.schedule.Execute(() => e.AddToClassList("in")).StartingIn(delayMs);
+        }
+
+        public static VisualElement Crest(VisualElement parent, Team t, float size)
+        {
+            var c = E(parent, "crest");
+            c.style.width = size; c.style.height = size * 148f / 128f; c.style.flexShrink = 0;
+            c.style.backgroundImage = new StyleBackground(Gfx.Shield(t.color));
+            var l = L(c, Career.Short(t.name), "crest-txt"); l.style.fontSize = size * .3f;
+            return c;
+        }
+
+        public static VisualElement PosBadge(VisualElement parent, string pos)
+        {
+            var b = E(parent, "badge b-" + pos.ToLower()); L(b, Ref.PosRu(pos), "badge-l"); return b;
+        }
+
+        public static VisualElement Ovr(VisualElement parent, int ovr, int teamAvg)
+        {
+            var o = E(parent, "ovr" + (ovr >= teamAvg + 4 ? " hi" : ovr < teamAvg - 4 ? " lo" : "")); L(o, ovr.ToString(), "ovr-l"); return o;
+        }
+
+        public static VisualElement Bar(VisualElement parent, float pct, string color = null, float width = 0)
+        {
+            var b = E(parent, "bar"); if (width > 0) b.style.width = width;
+            var f = E(b, "bar-fill"); f.style.width = Length.Percent(Mathf.Clamp(pct, 0, 100));
+            f.style.backgroundColor = Gfx.Hex(color ?? (pct > 80 ? "#3CC173" : pct > 60 ? "#E5AC2E" : "#EB5A50"));
+            return b;
+        }
+
+        public static VisualElement Avatar(VisualElement parent, Player p, string teamColor)
+        {
+            var a = E(parent, "avatar"); a.style.backgroundColor = Gfx.Hex(teamColor);
+            var parts = p.name.Split(' '); string ini = parts.Length >= 2 ? $"{parts[0][0]}{parts[parts.Length - 1][0]}" : p.name.Substring(0, Math.Min(2, p.name.Length));
+            L(a, ini.ToUpper(), "avatar-l"); return a;
+        }
+
+        public static ScrollView Scroll(VisualElement parent)
+        {
+            var s = new ScrollView(ScrollViewMode.Vertical); s.AddToClassList("scroll");
+            s.verticalScrollerVisibility = ScrollerVisibility.Hidden; s.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            s.touchScrollBehavior = ScrollView.TouchScrollBehavior.Elastic;
+            s.scrollDecelerationRate = .135f; s.elasticity = .1f;
+            parent?.Add(s); return s;
+        }
+
+        public static void Space(VisualElement parent, float h) { var e = E(parent); e.style.height = h; e.style.flexShrink = 0; }
+    }
+}

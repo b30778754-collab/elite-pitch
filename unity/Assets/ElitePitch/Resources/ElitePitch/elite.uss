@@ -1,0 +1,177 @@
+/* Elite Pitch — тема «Ночной стадион». Единицы рассчитаны на ширину 1080. */
+
+.ep-root { flex-grow: 1; background-color: #0A1711; color: #EEF4EF; font-size: 34px; }
+.ep-bg { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.ep-frame { flex-grow: 1; width: 100%; max-width: 1180px; align-self: center; }
+
+/* ---------- экраны и переходы ---------- */
+.screen { position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: 0; translate: 0 50px;
+  transition-property: opacity, translate; transition-duration: 0.28s, 0.32s; transition-timing-function: ease-out, ease-out-cubic; }
+.screen.in { opacity: 1; translate: 0 0; }
+.screen.out { opacity: 0; translate: 0 -30px; transition-duration: 0.18s, 0.18s; }
+.fade { opacity: 0; translate: 0 24px; transition-property: opacity, translate; transition-duration: 0.3s, 0.35s; transition-timing-function: ease-out, ease-out-cubic; }
+.fade.in { opacity: 1; translate: 0 0; }
+
+.scroll { flex-grow: 1; flex-shrink: 1; }
+.pad { padding-left: 36px; padding-right: 36px; }
+.row { flex-direction: row; align-items: center; }
+.col { flex-direction: column; }
+.grow { flex-grow: 1; flex-shrink: 1; }
+.center { align-items: center; justify-content: center; }
+.gap-s { margin-bottom: 14px; }
+.gap { margin-bottom: 26px; }
+
+/* ---------- типографика ---------- */
+.h-xl { font-size: 150px; color: #FFFFFF; -unity-text-align: middle-center; }
+.h1 { font-size: 76px; color: #FFFFFF; }
+.h2 { font-size: 52px; color: #FFFFFF; }
+.h3 { font-size: 42px; color: #FFFFFF; }
+.t-big { font-size: 40px; }
+.t-sm { font-size: 28px; color: #B3C4B9; }
+.t-xs { font-size: 24px; color: #82978B; }
+.muted { color: #82978B; }
+.gold { color: #F2C230; }
+.green { color: #3CC173; }
+.red { color: #EB5A50; }
+.wrap { white-space: normal; }
+.ell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.right { -unity-text-align: middle-right; }
+.mid { -unity-text-align: middle-center; }
+
+/* ---------- карточки ---------- */
+.card { background-color: #13281D; border-radius: 30px; border-width: 2px; border-color: #203A2C; padding: 32px; margin-bottom: 24px; }
+.card-tight { padding: 0; overflow: hidden; }
+.card-head { flex-direction: row; align-items: center; justify-content: space-between; padding: 26px 32px; border-bottom-width: 2px; border-color: #203A2C; background-color: #152B20; }
+.card-hero { border-color: #2D4B3B; }
+.kpi { flex-grow: 1; flex-basis: 0; padding: 20px 10px; }
+.kpi-v { font-size: 56px; color: #FFFFFF; }
+.kpi-l { font-size: 24px; color: #82978B; }
+.divider { height: 2px; background-color: #203A2C; margin-top: 18px; margin-bottom: 18px; }
+
+/* ---------- кнопки ---------- */
+.btn { flex-direction: row; align-items: center; justify-content: center; height: 128px; border-radius: 30px; background-color: #1B3528;
+  border-width: 2px; border-color: #2D4B3B; padding-left: 36px; padding-right: 36px; margin-bottom: 22px;
+  transition-property: scale, background-color; transition-duration: 0.12s, 0.12s; }
+.btn-label { font-size: 40px; color: #FFFFFF; -unity-text-align: middle-center; }
+.btn-gold { background-color: #F2C230; border-color: #FFD95A; }
+.btn-gold .btn-label { color: #1A1405; }
+.btn-ghost { background-color: rgba(255,255,255,0.04); }
+.btn-sm { height: 90px; border-radius: 22px; padding-left: 26px; padding-right: 26px; margin-bottom: 0; }
+.btn-sm .btn-label { font-size: 32px; }
+.pressed { scale: 0.96 0.96; }
+.btn.pressed { background-color: #24452F; }
+.btn-gold.pressed { background-color: #D9AC22; }
+.tap { transition-property: scale, background-color; transition-duration: 0.12s, 0.12s; }
+.tap.pressed { background-color: #1D3B2B; }
+
+/* ---------- чипы ---------- */
+.chips { flex-direction: row; flex-wrap: wrap; }
+.chip { height: 80px; padding-left: 30px; padding-right: 30px; border-radius: 40px; background-color: #152B20; border-width: 2px; border-color: #2D4B3B;
+  justify-content: center; margin-right: 14px; margin-bottom: 14px; transition-property: scale, background-color; transition-duration: 0.12s, 0.15s; }
+.chip-label { font-size: 30px; color: #B3C4B9; -unity-text-align: middle-center; }
+.chip.on { background-color: #F2C230; border-color: #FFD95A; }
+.chip.on .chip-label { color: #1A1405; }
+
+/* ---------- верхняя панель ---------- */
+.top { flex-direction: row; align-items: center; padding: 30px 36px 26px 36px; background-color: rgba(10,23,17,0.92); border-bottom-width: 2px; border-color: #203A2C; }
+.top-name { font-size: 50px; color: #FFFFFF; }
+.top-sub { font-size: 26px; color: #82978B; }
+.money { font-size: 40px; color: #3CC173; -unity-text-align: middle-right; }
+.icon-btn { width: 96px; height: 96px; border-radius: 26px; background-color: #152B20; border-width: 2px; border-color: #2D4B3B; margin-left: 18px; justify-content: center; }
+.icon-btn .btn-label { font-size: 40px; }
+
+/* ---------- нижняя навигация ---------- */
+.bottom { background-color: #0C1D15; border-top-width: 2px; border-color: #203A2C; padding: 22px 30px 18px 30px; }
+.tabs { flex-direction: row; margin-top: 14px; }
+.tab { flex-grow: 1; flex-basis: 0; height: 104px; border-radius: 24px; justify-content: center; align-items: center; transition-property: background-color; transition-duration: 0.15s; }
+.tab-label { font-size: 27px; color: #82978B; -unity-text-align: middle-center; }
+.tab-dot { width: 46px; height: 8px; border-radius: 4px; margin-bottom: 12px; background-color: rgba(0,0,0,0); }
+.tab.on { background-color: rgba(242,194,48,0.12); }
+.tab.on .tab-label { color: #FFFFFF; }
+.tab.on .tab-dot { background-color: #F2C230; }
+
+/* ---------- эмблема ---------- */
+.crest { justify-content: center; align-items: center; }
+.crest-txt { color: #FFFFFF; -unity-text-align: middle-center; margin-top: -6%; }
+
+/* ---------- списки ---------- */
+.li { flex-direction: row; align-items: center; padding: 22px 32px; border-bottom-width: 2px; border-color: #1A3325; min-height: 120px; }
+.li.mine { background-color: rgba(242,194,48,0.10); }
+.li-last { border-bottom-width: 0; }
+.badge { height: 56px; min-width: 76px; border-radius: 14px; justify-content: center; padding-left: 10px; padding-right: 10px; }
+.badge-l { font-size: 28px; color: #FFFFFF; -unity-text-align: middle-center; }
+.b-gk { background-color: #E5AC2E; } .b-gk .badge-l { color: #1A1405; }
+.b-def { background-color: #2FA864; }
+.b-mid { background-color: #3C7DD8; }
+.b-fwd { background-color: #D8473E; }
+.ovr { width: 92px; height: 72px; border-radius: 18px; background-color: #F2E6C2; justify-content: center; }
+.ovr-l { font-size: 40px; color: #2A1E05; -unity-text-align: middle-center; }
+.ovr.lo { background-color: #22382C; } .ovr.lo .ovr-l { color: #B3C4B9; }
+.ovr.hi { background-color: #F2C230; }
+.bar { height: 12px; border-radius: 6px; background-color: #22382C; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 6px; background-color: #3CC173; }
+.res { width: 64px; height: 64px; border-radius: 16px; justify-content: center; margin-left: 16px; }
+.res-W { background-color: #2FA864; } .res-D { background-color: #4A5C52; } .res-L { background-color: #D8473E; }
+.res-l { font-size: 30px; color: #FFFFFF; -unity-text-align: middle-center; }
+.avatar { width: 84px; height: 84px; border-radius: 42px; justify-content: center; margin-right: 24px; border-width: 3px; border-color: rgba(255,255,255,0.25); }
+.avatar-l { font-size: 30px; color: #FFFFFF; -unity-text-align: middle-center; }
+.th { flex-direction: row; padding: 16px 32px; background-color: #152B20; }
+.th-l { font-size: 24px; color: #82978B; }
+.num { width: 70px; -unity-text-align: middle-center; }
+.num-w { width: 96px; -unity-text-align: middle-center; }
+
+/* ---------- поле ---------- */
+.pitch { height: 1120px; border-radius: 30px; overflow: hidden; border-width: 2px; border-color: #2D4B3B; }
+.pp { position: absolute; width: 200px; height: 180px; align-items: center; translate: -100px -90px; transition-property: scale; transition-duration: 0.12s; }
+.pp-shirt { width: 104px; height: 104px; border-radius: 52px; justify-content: center; border-width: 4px; border-color: #FFFFFF; }
+.pp-num { font-size: 40px; color: #FFFFFF; -unity-text-align: middle-center; }
+.pp-name { font-size: 26px; color: #FFFFFF; background-color: rgba(6,16,11,0.78); border-radius: 10px; padding: 4px 12px; margin-top: 8px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-ovr { position: absolute; top: 0; right: 30px; font-size: 24px; color: #1A1405; background-color: #F2C230; border-radius: 10px; padding: 2px 8px; }
+.pp.sel .pp-shirt { border-color: #F2C230; border-width: 8px; }
+.pp.sel { scale: 1.12 1.12; }
+.pp-empty .pp-shirt { background-color: rgba(0,0,0,0.3); border-color: #EB5A50; }
+
+/* ---------- матч ---------- */
+.score-board { padding: 30px 30px 26px 30px; }
+.sb-team { flex-grow: 1; flex-basis: 0; align-items: center; }
+.sb-name { font-size: 34px; color: #FFFFFF; margin-top: 14px; -unity-text-align: middle-center; white-space: normal; }
+.sb-score { font-size: 150px; color: #FFFFFF; -unity-text-align: middle-center; min-width: 330px; }
+.sb-min { font-size: 34px; color: #F2C230; -unity-text-align: middle-center; }
+.live-dot { width: 18px; height: 18px; border-radius: 9px; background-color: #EB5A50; margin-right: 12px; }
+.prog { height: 12px; background-color: #22382C; border-radius: 6px; overflow: hidden; margin-top: 20px; }
+.prog-fill { height: 100%; background-color: #F2C230; }
+.ev { flex-direction: row; align-items: center; padding: 22px 28px; border-radius: 24px; background-color: #13281D; margin-bottom: 14px; border-width: 2px; border-color: #203A2C;
+  opacity: 0; translate: 0 -30px; transition-property: opacity, translate; transition-duration: 0.3s, 0.35s; transition-timing-function: ease-out, ease-out-back; }
+.ev.in { opacity: 1; translate: 0 0; }
+.ev.big { background-color: #1B3A28; border-color: #2FA864; }
+.ev-min { width: 90px; font-size: 32px; color: #F2C230; }
+.ev-tag { height: 50px; border-radius: 12px; padding-left: 12px; padding-right: 12px; justify-content: center; margin-right: 20px; }
+.ev-tag-l { font-size: 24px; color: #FFFFFF; -unity-text-align: middle-center; }
+.ev-txt { flex-grow: 1; flex-shrink: 1; font-size: 30px; color: #EEF4EF; white-space: normal; }
+.goal-ov { position: absolute; left: 0; right: 0; top: 0; bottom: 0; justify-content: center; align-items: center; background-color: rgba(4,10,7,0.72);
+  opacity: 0; transition-property: opacity; transition-duration: 0.25s; }
+.goal-ov.show { opacity: 1; }
+.goal-box { align-items: center; scale: 0.4 0.4; transition-property: scale; transition-duration: 0.45s; transition-timing-function: ease-out-back; }
+.goal-ov.show .goal-box { scale: 1 1; }
+.goal-word { font-size: 250px; color: #F2C230; -unity-text-align: middle-center; }
+.goal-who { font-size: 46px; color: #FFFFFF; -unity-text-align: middle-center; white-space: normal; }
+.stat-row { flex-direction: row; align-items: center; margin-bottom: 18px; }
+.stat-v { width: 110px; font-size: 38px; color: #FFFFFF; }
+.stat-n { flex-grow: 1; font-size: 28px; color: #82978B; -unity-text-align: middle-center; }
+
+/* ---------- окно ---------- */
+.modal-back { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,0.65); justify-content: flex-end; opacity: 0;
+  transition-property: opacity; transition-duration: 0.2s; }
+.modal-back.in { opacity: 1; }
+.sheet { background-color: #11241A; border-top-left-radius: 44px; border-top-right-radius: 44px; border-top-width: 6px; border-color: #F2C230; padding: 40px 36px 36px 36px;
+  translate: 0 300px; transition-property: translate; transition-duration: 0.3s; transition-timing-function: ease-out-cubic; max-height: 90%; }
+.modal-back.in .sheet { translate: 0 0; }
+.toast { position: absolute; left: 60px; right: 60px; bottom: 360px; background-color: #1B3528; border-radius: 26px; border-width: 2px; border-color: #F2C230; padding: 28px 34px;
+  opacity: 0; translate: 0 40px; transition-property: opacity, translate; transition-duration: 0.25s, 0.3s; }
+.toast.in { opacity: 1; translate: 0 0; }
+
+/* ---------- меню ---------- */
+.menu-title { font-size: 210px; color: #FFFFFF; -unity-text-align: middle-center; letter-spacing: -2px; }
+.menu-title2 { font-size: 210px; color: #F2C230; -unity-text-align: middle-center; margin-top: -70px; }
+.menu-sub { font-size: 32px; color: #B3C4B9; -unity-text-align: middle-center; margin-top: 10px; }
+.trophy-ico { width: 380px; height: 440px; align-self: center; }

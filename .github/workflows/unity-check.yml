@@ -10,8 +10,5 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: '8.0.x' }
-      - name: Probe packages
-        run: |
-          for q in UnityEngine.Modules UnityEngine Unity3D.UnityEngine UnityEngine.UIElementsModule; do
-            echo "== $q"; curl -s "https://azuresearch-usnc.nuget.org/query?q=$q&take=6" | python3 -c "import sys,json;[print(x['id'],x['version'],x.get('totalDownloads')) for x in json.load(sys.stdin)['data']]"
-          done
+      - name: Compile C# against Unity API
+        run: dotnet build unity/ci/check.csproj -nologo -clp:NoSummary 2>&1 | tee build.log; grep -q "Build succeeded" build.log
