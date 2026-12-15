@@ -12,6 +12,8 @@ namespace ElitePitch.UI
         public override void Build(VisualElement r)
         {
             var bg = U.E(r, "ep-bg"); bg.style.backgroundImage = new StyleBackground(Gfx.Stadium(true)); bg.pickingMode = PickingMode.Ignore;
+            var tr = U.E(r, "row pad"); tr.style.justifyContent = Justify.FlexEnd; tr.style.paddingTop = 30;
+            App.CoinPill(tr, App.I.Acc.coins, () => App.I.Show(new ShopScreen(() => new MenuScreen())));
             var col = U.E(r, "pad"); col.style.flexGrow = 1; col.style.justifyContent = Justify.Center;
             U.Space(col, 40);
             U.L(col, "Elite", "menu-title");
@@ -39,6 +41,9 @@ namespace ElitePitch.UI
                 });
                 else App.I.Show(new LeaguePick());
             }, has ? "" : "btn-gold");
+            var row2 = U.E(col, "row");
+            var shop = U.Btn(row2, "Магазин", () => App.I.Show(new ShopScreen(() => new MenuScreen())), "grow"); shop.style.marginRight = 18;
+            U.Btn(row2, "Промокод", () => App.I.Show(new ShopScreen(() => new MenuScreen(), "promo")), "grow");
             U.Btn(col, "Настройки", Settings, "btn-ghost");
             U.Space(col, 60);
             U.L(col, "Версия 0.2 · Unity", "t-xs mid");
@@ -128,6 +133,10 @@ namespace ElitePitch.UI
                 U.LB(info, t.n, "t-big ell");
                 U.L(info, $"Бюджет {Career.Money(t.b)} · {Stars(avg, w, L)}", "t-sm");
                 U.Ovr(card, avg, 70);
+                if (!App.I.TeamOpen(t.n, avg))
+                {
+                    card.AddToClassList("locked"); var lk = U.E(card, "lock"); App.Coin(lk, 40).style.marginRight = 8; U.LB(lk, Shop.TeamPrice(avg).ToString(), "gold").style.fontSize = 28;
+                }
                 U.Tap(card, () => Detail(tid));
                 U.FadeIn(card, 20 + Mathf.Min(i++, 12) * 30);
             }
@@ -159,10 +168,23 @@ namespace ElitePitch.UI
                     U.L(row, $"{p.a} лет", "t-sm").style.marginRight = 24; U.Ovr(row, p.o, 70);
                 }
                 U.Space(s, 10);
-                U.Btn(s, "Начать карьеру", () =>
+                int avg = LeaguePick.TeamAvg(w, tid); int price = Shop.TeamPrice(avg);
+                if (App.I.TeamOpen(t.n, avg))
+                    U.Btn(s, "Начать карьеру", () =>
+                    {
+                        App.I.CloseModal(); App.I.NewCareer(tid); App.I.Sfx.Whistle(); App.I.Show(new HubScreen());
+                    }, "btn-gold");
+                else
                 {
-                    App.I.CloseModal(); App.I.NewCareer(tid); App.I.Sfx.Whistle(); App.I.Show(new HubScreen());
-                }, "btn-gold");
+                    U.L(s, $"Команда закрыта. Открыть за {price} монет (у вас {App.I.Acc.coins}). Монеты дают за трофеи и промокоды, а ещё команду может принести бокс в магазине.", "t-sm wrap gap");
+                    var b = U.E(s, "btn btn-gold"); App.Coin(b, 50).style.marginRight = 16; U.L(b, $"Открыть за {price}", "btn-label");
+                    U.Tap(b, () =>
+                    {
+                        var A = App.I.Acc; if (A.coins < price) { App.I.Toast($"Не хватает монет: нужно {price}"); return; }
+                        A.coins -= price; A.open.Add(t.n); App.I.SaveAcc(); App.I.CloseModal(); App.I.Sfx.Cheer(); App.I.Toast($"Команда «{t.n}» открыта!");
+                        App.I.Show(new TeamPick(lid));
+                    });
+                }
                 U.Btn(s, "Выбрать другой клуб", () => App.I.CloseModal(), "btn-ghost");
             });
         }

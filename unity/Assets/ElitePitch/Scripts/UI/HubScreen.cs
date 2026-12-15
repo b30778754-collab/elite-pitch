@@ -307,6 +307,13 @@ namespace ElitePitch.UI
             {
                 var d = C.S.days[di]; Fixture f = null; string label, sub = Career.FmtDate(C.DayDate(di)); string cupColor = null;
                 if (d.t == "L") { f = C.MyLS.sched[d.i].fx.FirstOrDefault(x => x.h == C.S.my || x.a == C.S.my); label = $"Тур {d.i + 1}"; }
+                else if (d.t == "E" || d.t == "W")
+                {
+                    var ct = C.Cont(d.t == "W" ? "cwc" : d.cup); if (ct == null || !ct.Has(C.S.my)) continue;
+                    CupRound rr = d.i < ct.md ? (d.i < ct.lp.Count ? ct.lp[d.i] : null) : (d.i - ct.md < ct.ko.Count ? ct.ko[d.i - ct.md] : null);
+                    if (rr == null) continue;
+                    f = rr.fx.FirstOrDefault(x => x.h == C.S.my || x.a == C.S.my); label = ct.shortName; sub = d.i < ct.md ? (ct.mode == "grp" ? "группа, " : "") + rr.name : rr.name; cupColor = ct.c1;
+                }
                 else
                 {
                     var cs = C.Cup(d.cup); if (cs == null || d.i >= cs.rounds.Count) continue;
@@ -395,11 +402,13 @@ namespace ElitePitch.UI
             var chips = U.E(c, "chips gap-s");
             U.Chip(chips, C.MyL.name, cSeg == "league", () => { cSeg = "league"; Render(); });
             foreach (var cs in C.S.cups) { var id = cs.id; U.Chip(chips, cs.shortName, cSeg == "cup:" + id, () => { cSeg = "cup:" + id; Render(); }); }
+            foreach (var ct in C.S.conts.OrderByDescending(x => x.Has(C.S.my))) { var id = ct.id; U.Chip(chips, ct.shortName + (ct.Has(C.S.my) ? " •" : ""), cSeg == "ct:" + id, () => { cSeg = "ct:" + id; Render(); }); }
             U.Chip(chips, "Лучшие", cSeg == "stats", () => { cSeg = "stats"; Render(); });
             U.Chip(chips, "Другие лиги", cSeg == "other", () => { cSeg = "other"; Render(); });
             U.Space(c, 10);
             if (cSeg == "stats") Stats(c);
             else if (cSeg.StartsWith("cup:")) CupView(c, C.Cup(cSeg.Substring(4)));
+            else if (cSeg.StartsWith("ct:")) ContView(c, C.Cont(cSeg.Substring(3)));
             else if (cSeg == "other")
             {
                 var lc = U.E(c, "chips gap-s");
@@ -436,6 +445,64 @@ namespace ElitePitch.UI
                     var b = U.L(row, C.T(f.a).name, "grow ell"); b.style.fontSize = 30; if (f.played && f.w == f.a) U.SetFont(b, U.Bold);
                 }
                 if (rd.byes.Count > 0) { var row = U.E(card, "li li-last"); U.L(row, $"Без игры проходят: {rd.byes.Count} команд" + (rd.byes.Contains(C.S.my) ? ", в том числе ваша" : ""), "t-sm wrap"); }
+            }
+        }
+
+        void ContView(VisualElement c, ContState cs)
+        {
+            if (cs == null) { cSeg = "league"; Table(c, false); return; }
+            var hero = U.E(c, "card card-hero"); hero.style.backgroundImage = new StyleBackground(Gfx.Gradient(cs.c1, "#0F2017"));
+            var hr = U.E(hero, "row");
+            var cup = U.E(hr); cup.style.width = 110; cup.style.height = 128; cup.style.backgroundImage = new StyleBackground(Gfx.Trophy());
+            var hi = U.E(hr, "grow"); hi.style.marginLeft = 26; U.L(hi, cs.name + (cs.year > 0 ? " " + cs.year : ""), "h2 wrap");
+            string state = cs.winner >= 0 ? $"Победитель: {C.T(cs.winner).name}" : cs.Has(C.S.my) ? "Вы участвуете" : "Вы не участвуете — турнир идёт без вас";
+            U.L(hi, state, "t-sm wrap"); U.L(hi, $"{cs.teams.Count} клубов · победителю {Career.Money(cs.pr[8])}", "t-xs");
+            for (int k = cs.ko.Count - 1; k >= 0; k--) RoundCard(c, Cap(cs.ko[k].name), cs.ko[k]);
+            if (cs.mode == "grp")
+            {
+                foreach (var g in cs.groups.OrderByDescending(g => g.teams.Contains(C.S.my)))
+                    MiniTable(c, g.name, C.Sorted(g.table), 2, 0);
+            }
+            else
+            {
+                var st = C.Sorted(cs.table);
+                MiniTable(c, "Общий этап · 1–8 сразу в 1/8, 9–24 стыки", st, 8, 24);
+            }
+            for (int k = cs.lp.Count - 1; k >= 0; k--)
+            {
+                var my = cs.lp[k].fx.FirstOrDefault(f => f.h == C.S.my || f.a == C.S.my);
+                if (my == null) continue;
+                var rd = new CupRound { name = cs.lp[k].name, done = cs.lp[k].done }; rd.fx.Add(my);
+                RoundCard(c, (cs.mode == "grp" ? "Группа, " : "Общий этап, ") + cs.lp[k].name, rd);
+            }
+        }
+
+        void RoundCard(VisualElement c, string title, CupRound rd)
+        {
+            var card = U.E(c, "card card-tight"); var h = U.E(card, "card-head"); U.L(h, title, "h3"); U.L(h, rd.done ? "сыграно" : "впереди", "t-sm " + (rd.done ? "" : "gold"));
+            foreach (var f in rd.fx.OrderByDescending(f => f.h == C.S.my || f.a == C.S.my))
+            {
+                bool mine = f.h == C.S.my || f.a == C.S.my;
+                var row = U.E(card, "li" + (mine ? " mine" : "")); row.style.minHeight = 90; row.style.paddingTop = row.style.paddingBottom = 10;
+                var a = U.L(row, C.T(f.h).name, "grow ell right"); a.style.fontSize = 30; if (f.played && f.w == f.h) U.SetFont(a, U.Bold);
+                var sc = U.LC(row, f.played ? $"{f.hg}:{f.ag}" : "–", "h3 mid"); sc.style.width = 170;
+                if (f.ps != "") { sc.text = $"{f.hg}:{f.ag}\nпен. {f.ps}"; sc.style.fontSize = 30; }
+                var b = U.L(row, C.T(f.a).name, "grow ell"); b.style.fontSize = 30; if (f.played && f.w == f.a) U.SetFont(b, U.Bold);
+            }
+        }
+
+        void MiniTable(VisualElement c, string title, List<Row> st, int green, int blue)
+        {
+            var card = U.E(c, "card card-tight"); var h = U.E(card, "card-head"); U.L(h, title, "h3 wrap grow");
+            var th = U.E(card, "th"); U.L(th, "#", "th-l").style.width = 60; U.L(th, "Клуб", "th-l grow"); U.L(th, "И", "th-l num"); U.L(th, "Мячи", "th-l num-w"); U.L(th, "О", "th-l num");
+            for (int i = 0; i < st.Count; i++)
+            {
+                var r = st[i]; var t = C.T(r.id);
+                var row = U.E(card, "li" + (r.id == C.S.my ? " mine" : "") + (i < green ? " zone-g" : i < blue ? " zone-b" : "")); row.style.minHeight = 84; row.style.paddingTop = row.style.paddingBottom = 8;
+                U.LB(row, (i + 1).ToString(), "").style.width = 52;
+                U.Crest(row, t, 46).style.marginRight = 16;
+                var nm = U.L(row, t.name, "grow ell"); nm.style.fontSize = 30; if (r.id == C.S.my) U.SetFont(nm, U.Bold);
+                U.L(row, r.p.ToString(), "num t-sm"); U.L(row, $"{r.gf}:{r.ga}", "num-w t-sm"); U.LB(row, r.pts.ToString(), "num");
             }
         }
 
@@ -522,12 +589,17 @@ namespace ElitePitch.UI
             App.I.Modal(s =>
             {
                 U.L(s, "Меню", "h2 gap");
+                var cr = U.E(s, "row gap"); U.L(cr, "Ваши монеты", "grow t-sm"); App.CoinPill(cr, App.I.Acc.coins, null);
+                U.Btn(s, "Магазин и инвентарь", () => { App.I.CloseModal(); App.I.Show(new ShopScreen(() => new HubScreen())); }, "btn-gold");
+                U.Btn(s, "Промокод", () => { App.I.CloseModal(); App.I.Show(new ShopScreen(() => new HubScreen(), "promo")); });
                 U.Btn(s, "Настройки", () => { App.I.CloseModal(); App.I.Later(MenuScreen.Settings, 280); });
                 U.Btn(s, "Сохранить игру", () => { App.I.Save(); App.I.CloseModal(); App.I.Toast("Игра сохранена"); });
                 U.Btn(s, "Выйти в главное меню", () => { App.I.Save(); App.I.CloseModal(); App.I.Show(new MenuScreen()); });
-                U.Btn(s, "Закрыть", () => App.I.CloseModal(), "btn-gold");
+                U.Btn(s, "Закрыть", () => App.I.CloseModal(), "btn-ghost");
             });
         }
+
+        public override void OnShow() { App.I.GrantTrophyCoins(); }
 
         public override bool Back()
         {

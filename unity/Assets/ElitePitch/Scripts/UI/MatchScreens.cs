@@ -299,6 +299,8 @@ namespace ElitePitch.UI
             U.Btn(bottom, C.S.seasonDone ? "Итоги сезона" : "Дальше", Next, "btn-gold").style.marginBottom = 0;
         }
 
+        public override void OnShow() { App.I.GrantTrophyCoins(); }
+
         static void Stat(VisualElement p, string a, string n, string b)
         {
             var row = U.E(p, "stat-row"); U.LB(row, a, "stat-v"); U.L(row, n, "stat-n"); var r = U.LB(row, b, "stat-v right");
@@ -346,20 +348,65 @@ namespace ElitePitch.UI
 
         void NewSeason()
         {
-            if (sum != null) { HubScreen.Tab = "overview"; App.I.Show(new HubScreen()); return; }
+            if (sum != null) { App.I.Show(new AwardsScreen(sum)); return; }
             sum = C.EndSeason(); App.I.Save();
-            App.I.Modal(s =>
-            {
-                U.L(s, $"Сезон {C.SeasonLabel()}", "h2 gap-s");
-                U.L(s, $"Призовые: {Career.Money(sum.prize)}. Бюджет: {Career.Money(C.S.budget)}. Доверие руководства: {C.S.trust}%.", "t-sm wrap gap");
-                if (sum.topScorer != null) U.L(s, $"Лучший бомбардир прошлого сезона: {sum.topScorer.name} — {sum.topGoals}.", "t-sm wrap gap-s");
-                if (!string.IsNullOrEmpty(sum.moved)) U.LB(s, sum.moved, "gold wrap gap-s");
-                if (sum.retired.Count > 0) U.L(s, "Завершили карьеру: " + string.Join(", ", sum.retired) + ". На их место пришли молодые игроки.", "t-sm wrap gap");
-                U.L(s, "Все игроки стали на год старше: молодые прибавили, ветераны сдали.", "t-sm wrap gap");
-                U.Btn(s, "Вперёд!", () => { App.I.CloseModal(); HubScreen.Tab = "overview"; App.I.Show(new HubScreen()); }, "btn-gold");
-            });
+            App.I.Show(new AwardsScreen(sum));
         }
 
         public override bool Back() { return true; }
+    }
+
+    public class AwardsScreen : Page
+    {
+        readonly Career.SeasonSummary sum; Career C => App.I.C;
+        public AwardsScreen(Career.SeasonSummary s) { sum = s; }
+
+        public override void Build(VisualElement r)
+        {
+            var sc = U.Scroll(r); var c = U.E(sc.contentContainer, "pad"); U.Space(c, 40);
+            U.L(c, "Награды сезона", "h1 gap-s");
+            U.L(c, $"Призовые за {sum.myPos}-е место: {Career.Money(sum.prize)} · бюджет {Career.Money(C.S.budget)} · доверие {C.S.trust}%", "t-sm wrap gap");
+            if (!string.IsNullOrEmpty(sum.moved)) { var mv = U.E(c, "card"); mv.style.borderTopColor = mv.style.borderBottomColor = mv.style.borderLeftColor = mv.style.borderRightColor = Gfx.Hex("#F2C230"); U.LB(mv, sum.moved, "gold wrap t-big"); }
+
+            // Золотой мяч
+            if (C.S.ballon.Count > 0)
+            {
+                var b0 = C.S.ballon[0];
+                var hero = U.E(c, "card card-hero center"); hero.style.backgroundImage = new StyleBackground(Gfx.Gradient("#4A3A08", "#0F2017"));
+                var ball = U.E(hero, "center"); ball.style.width = 170; ball.style.height = 170; ball.style.borderTopLeftRadius = ball.style.borderTopRightRadius = ball.style.borderBottomLeftRadius = ball.style.borderBottomRightRadius = 85;
+                ball.style.backgroundImage = new StyleBackground(Gfx.Gradient("#FFE48A", "#9C6E08")); ball.AddToClassList("pop"); ball.schedule.Execute(() => ball.AddToClassList("in")).StartingIn(200);
+                U.L(hero, "Золотой мяч", "t-sm gold").style.marginTop = 20;
+                U.L(hero, b0.name, "h1 mid wrap"); U.L(hero, $"{b0.team} · {b0.goals} голов · оценка {b0.rating:0.00}", "t-sm mid");
+                var card = U.E(c, "card card-tight"); var h = U.E(card, "card-head"); U.L(h, "Голосование: топ-10", "h3");
+                for (int i = 0; i < C.S.ballon.Count; i++)
+                {
+                    var x = C.S.ballon[i]; bool mine = C.HasP(x.pid) && C.P(x.pid).team == C.S.my;
+                    var row = U.E(card, "li" + (mine ? " mine" : "") + (i == C.S.ballon.Count - 1 ? " li-last" : "")); row.style.minHeight = 90;
+                    var n = U.LB(row, (i + 1).ToString(), ""); n.style.width = 56; if (i == 0) n.style.color = Gfx.Hex("#F2C230");
+                    var info = U.E(row, "grow"); U.LB(info, x.name, "ell"); U.L(info, x.team, "t-xs ell");
+                    U.L(row, $"{x.goals} г. · {x.rating:0.00}", "t-sm");
+                }
+                App.I.Later(() => App.I.Sfx.Win(), 300);
+            }
+            // награды лиги
+            if (C.S.awards.Count > 0)
+            {
+                var card = U.E(c, "card card-tight"); var h = U.E(card, "card-head"); U.L(h, "Награды лиги", "h3");
+                for (int i = 0; i < C.S.awards.Count; i++)
+                {
+                    var a = C.S.awards[i]; bool mine = a.team == C.T(C.S.my).name;
+                    var row = U.E(card, "li" + (mine ? " mine" : "") + (i == C.S.awards.Count - 1 ? " li-last" : ""));
+                    var info = U.E(row, "grow"); U.L(info, a.title, "t-xs gold"); U.LB(info, a.name, "ell"); U.L(info, $"{a.team} · {a.detail}", "t-xs ell");
+                }
+            }
+            if (sum.retired.Count > 0) U.L(c, "Завершили карьеру: " + string.Join(", ", sum.retired) + ". На их место пришли молодые игроки.", "t-sm wrap gap");
+            U.L(c, "Все игроки стали на год старше: молодые прибавили, ветераны сдали.", "t-sm wrap gap");
+            U.Space(c, 30);
+            var bottom = U.E(r, "bottom");
+            U.Btn(bottom, $"Начать сезон {C.SeasonLabel()}", () => { HubScreen.Tab = "overview"; App.I.Show(new HubScreen()); }, "btn-gold").style.marginBottom = 0;
+        }
+
+        public override void OnShow() { App.I.GrantTrophyCoins(); }
+        public override bool Back() { HubScreen.Tab = "overview"; App.I.Show(new HubScreen()); return true; }
     }
 }

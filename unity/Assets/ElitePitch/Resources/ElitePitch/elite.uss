@@ -175,3 +175,29 @@
 .menu-title2 { font-size: 210px; color: #F2C230; -unity-text-align: middle-center; margin-top: -70px; }
 .menu-sub { font-size: 32px; color: #B3C4B9; -unity-text-align: middle-center; margin-top: 10px; }
 .trophy-ico { width: 380px; height: 440px; align-self: center; }
+
+/* ---------- карточка легенды ---------- */
+.lcard { width: 560px; height: 760px; align-self: center; border-radius: 40px; align-items: center; padding-top: 40px; margin-bottom: 30px;
+  border-width: 6px; border-color: #FFE48A; scale: 0.3 0.3; rotate: -14deg; opacity: 0;
+  transition-property: scale, rotate, opacity; transition-duration: 0.6s, 0.6s, 0.3s; transition-timing-function: ease-out-back, ease-out-back, ease-out; }
+.lcard.blue { border-color: #B8DAFF; }
+.lcard.in { scale: 1 1; rotate: 0deg; opacity: 1; }
+.lc-ovr { font-size: 130px; color: #1A1405; position: absolute; left: 40px; top: 24px; }
+.lcard.blue .lc-ovr, .lcard.blue .lc-pos, .lcard.blue .lc-name, .lcard.blue .lc-sub { color: #FFFFFF; }
+.lc-pos { font-size: 40px; color: #1A1405; position: absolute; left: 50px; top: 170px; }
+.lc-ava { width: 280px; height: 280px; border-radius: 140px; background-color: rgba(0,0,0,0.18); margin-top: 120px; justify-content: center; border-width: 6px; border-color: rgba(255,255,255,0.6); }
+.lc-ini { font-size: 120px; color: #FFFFFF; -unity-text-align: middle-center; }
+.lc-name { font-size: 64px; color: #1A1405; margin-top: 40px; -unity-text-align: middle-center; white-space: normal; padding-left: 20px; padding-right: 20px; }
+.lc-sub { font-size: 28px; color: #3A2A05; margin-top: 8px; }
+.pop { scale: 0.3 0.3; opacity: 0; transition-property: scale, opacity; transition-duration: 0.55s, 0.3s; transition-timing-function: ease-out-back, ease-out; }
+.pop.in { scale: 1 1; opacity: 1; }
+
+/* ---------- поле ввода ---------- */
+.inp { margin: 0; margin-top: 14px; }
+.inp .unity-text-field__input, .inp .unity-base-text-field__input, .inp > TextInput { background-color: #0B1A12; border-color: #2D4B3B; border-width: 2px; border-radius: 22px;
+  height: 110px; padding-left: 30px; padding-right: 30px; font-size: 42px; color: #FFFFFF; -unity-text-align: middle-left; }
+.inp-ph { position: absolute; left: 34px; top: 30px; font-size: 38px; color: #4F6A5A; }
+.lock { position: absolute; right: 26px; top: 20px; flex-direction: row; align-items: center; background-color: rgba(0,0,0,0.55); border-radius: 30px; padding: 6px 18px 6px 8px; }
+.locked { opacity: 0.8; }
+.zone-g { border-left-width: 8px; border-color: #3CC173; }
+.zone-b { border-left-width: 8px; border-color: #58A0E8; }

@@ -17,7 +17,7 @@ namespace ElitePitch.Core
 
     public class NextMatch { public Fixture f; public string comp; public string compShort; public bool cup; public string c1; public DateTime date; }
 
-    public class Career
+    public partial class Career
     {
         public GameState S;
         Dictionary<int, Player> pIndex;
@@ -47,7 +47,7 @@ namespace ElitePitch.Core
             for (int i = 0; i < w.teams.Length; i++)
             {
                 var wt = w.teams[i];
-                var t = new Team { id = i, name = wt.n, color = wt.c, budget = wt.b, league = wt.lg, form = string.IsNullOrEmpty(wt.f) ? "4-3-3" : wt.f, squad = wt.sq.ToList() };
+                var t = new Team { id = i, name = wt.n, color = wt.c, budget = wt.b, league = wt.lg, form = string.IsNullOrEmpty(wt.f) ? "4-3-3" : wt.f, squad = wt.sq.ToList(), conf = wt.conf ?? "", country = wt.cn ?? "" };
                 foreach (var pid in t.squad) s.players[pid].team = i;
                 s.teams.Add(t);
             }
@@ -56,6 +56,9 @@ namespace ElitePitch.Core
             if (w.cups != null)
                 foreach (var c in w.cups)
                     s.cupDefs.Add(new CupDef { id = c.id, name = c.n, shortName = c.sh, lg = c.lg.ToList(), f0 = c.f0, f1 = c.f1, c1 = c.c1, c2 = c.c2, pz = c.pz });
+            if (w.conts != null)
+                foreach (var c in w.conts)
+                    s.contDefs.Add(new ContDef { id = c.id, name = c.n, shortName = c.sh, c1 = c.c1, c2 = c.c2, q = c.q.ToList(), pr = c.pr });
             return s;
         }
 
@@ -200,12 +203,15 @@ namespace ElitePitch.Core
                     cupAt.Add((pos, new Day { t = "C", i = k, cup = cs.id }));
                 }
             }
+            InitConts(cupAt, R);
+            cupAt = cupAt.OrderBy(x => x.pos).ToList();
             S.days = new List<Day>();
             for (int r = 0; r < R; r++)
             {
                 foreach (var c in cupAt.Where(x => x.pos == r)) S.days.Add(c.d);
                 S.days.Add(new Day { t = "L", i = r });
             }
+            InitCwcDays();
             S.day = 0; S.seasonDone = false;
             foreach (var cs in S.cups) DrawCupRound(cs);
             AutoAdvance();
@@ -226,6 +232,7 @@ namespace ElitePitch.Core
         {
             if (di >= S.days.Count) return RoundDate(Rounds - 1);
             var d = S.days[di]; if (d.t == "L") return RoundDate(d.i);
+            if (d.t == "W") return RoundDate(Rounds - 1).AddDays(25 + d.i * 4);
             int next = di; while (next < S.days.Count && S.days[next].t != "L") next++;
             int r = next < S.days.Count ? S.days[next].i : Rounds - 1;
             return RoundDate(r).AddDays(-3 - (next - di - 1) * 2);
@@ -236,6 +243,7 @@ namespace ElitePitch.Core
         public NextMatch NextFor(int di)
         {
             if (di >= S.days.Count) return null; var d = S.days[di];
+            if (d.t == "E" || d.t == "W") return NextCont(di, d);
             if (d.t == "L")
             {
                 var f = MyLS.sched[d.i].fx.FirstOrDefault(x => x.h == S.my || x.a == S.my); if (f == null) return null;
@@ -362,6 +370,7 @@ namespace ElitePitch.Core
                 if (res.myFx != null) AfterMyMatch(res, false);
                 MaybeOffer();
             }
+            else if (d.t == "E" || d.t == "W") ProcessCont(d, mine, res);
             else
             {
                 var cs = Cup(d.cup); var cr = cs?.Cur;
@@ -391,7 +400,7 @@ namespace ElitePitch.Core
                     if (cs.winner == S.my)
                     {
                         float prize = (float)Math.Round(cs.pz * 3 + .2f, 2); S.budget += prize; S.trust = Math.Min(100, S.trust + 15);
-                        S.trophies.Add($"{cs.name} {SeasonLabel()}");
+                        S.trophies.Add($"{cs.name} {SeasonLabel()}"); S.trophyKeys.Add($"dc:{cs.id}|{cs.name}");
                         res.trophy = true; res.notes.Add($"Вы выиграли {cs.name}! Призовые {Money(prize)}");
                     }
                 }
@@ -472,8 +481,8 @@ namespace ElitePitch.Core
 
         public Team FindBuyer(Player p, float price)
         {
-            var c = S.teams.Where(t => t.id != S.my && t.budget >= price && t.squad.Count < 28 && TeamRating(t) >= p.ovr - 8).ToList();
-            if (c.Count == 0) c = S.teams.Where(t => t.id != S.my && t.squad.Count < 28).OrderByDescending(t => t.budget).Take(10).ToList();
+            var c = S.teams.Where(t => t.id != S.my && !t.Guest && t.budget >= price && t.squad.Count < 28 && TeamRating(t) >= p.ovr - 8).ToList();
+            if (c.Count == 0) c = S.teams.Where(t => t.id != S.my && !t.Guest && t.squad.Count < 28).OrderByDescending(t => t.budget).Take(10).ToList();
             return c.Count == 0 ? null : Rng.Pick(c);
         }
 
@@ -492,7 +501,7 @@ namespace ElitePitch.Core
             var cand = My.squad.Select(P).Where(p => p.inj <= 0).OrderByDescending(p => p.ovr).Take(8).ToList(); if (cand.Count == 0) return;
             var p = Rng.Pick(cand); if (S.offers.Any(o => o.pid == p.id)) return;
             float price = (float)Math.Round(Value(p) * Rng.Range(1f, 1.45f), 2);
-            var buyer = S.teams.Where(t => t.id != S.my && t.budget >= price * .8f && TeamRating(t) >= TeamRating(My) - 3 && t.squad.Count < 28).ToList();
+            var buyer = S.teams.Where(t => t.id != S.my && !t.Guest && t.budget >= price * .8f && TeamRating(t) >= TeamRating(My) - 3 && t.squad.Count < 28).ToList();
             if (buyer.Count == 0) return;
             S.offers.Add(new Offer { pid = p.id, team = Rng.Pick(buyer).id, price = price });
         }
@@ -502,7 +511,7 @@ namespace ElitePitch.Core
 
         public List<Player> Market(string pos, bool affordable, int limit = 60)
         {
-            return S.players.Where(p => p.team >= 0 && p.team != S.my && (pos == null || p.pos == pos) && (!affordable || AskPrice(p) <= S.budget))
+            return S.players.Where(p => p.team >= 0 && p.team != S.my && !T(p.team).Guest && (pos == null || p.pos == pos) && (!affordable || AskPrice(p) <= S.budget))
                 .OrderByDescending(p => p.ovr).ThenBy(p => p.age).Take(limit).ToList();
         }
 
@@ -546,7 +555,9 @@ namespace ElitePitch.Core
             sum.prize = (float)Math.Round(top * (n - sum.myPos + 1) / n * 6f, 1);
             S.budget = (float)Math.Round(S.budget + sum.prize, 2);
             sum.won = sum.myPos == 1;
-            if (sum.won) S.trophies.Add($"{MyL.name} {SeasonLabel()}");
+            if (sum.won) { S.trophies.Add($"{MyL.name} {SeasonLabel()}"); S.trophyKeys.Add($"lg:{S.lg}|{MyL.name}, {MyL.country}"); }
+            SaveOrders();
+            SeasonAwards();
             S.history.Add(new SeasonRecord { season = SeasonLabel(), pos = sum.myPos, pts = sum.myPts, champion = sum.champion.name, scorer = sum.topScorer != null ? $"{sum.topScorer.name} ({sum.topGoals})" : "" });
             int delta = sum.myPos <= Math.Max(1, n / 4) ? 15 : sum.myPos <= n / 2 ? 5 : sum.myPos > n - 3 ? -15 : -5;
             S.trust = Math.Max(5, Math.Min(100, S.trust + delta));

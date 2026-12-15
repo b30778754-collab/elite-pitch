@@ -6,10 +6,13 @@ namespace ElitePitch.Core
 {
     // ---------- исходный мир из world.json ----------
     [Serializable] public class WPlayer { public string n; public string p; public int o; public int a; public int pt; public string np; }
-    [Serializable] public class WTeam { public string n; public string c; public float b; public string lg; public string f; public int[] sq; }
+    [Serializable] public class WTeam { public string n; public string c; public float b; public string lg; public string f; public int[] sq; public string conf; public string cn; }
+    [Serializable] public class WQ { public string lg; public int[] pos; }
+    [Serializable] public class WCont { public string id; public string n; public string sh; public string c1; public string c2; public WQ[] q; public float[] pr; }
+    [Serializable] public class WLegend { public string n; public string p; public int o; public string np; public int sp; }
     [Serializable] public class WLeague { public string id; public string n; public string cn; public string code; public string grp; public int tier; public string c1; public string c2; public int cyc; public int down; public string sub; public int[] t; }
     [Serializable] public class WCup { public string id; public string n; public string sh; public string[] lg; public float f0; public float f1; public string c1; public string c2; public float pz; }
-    [Serializable] public class WorldData { public WLeague[] leagues; public WTeam[] teams; public WPlayer[] players; public WCup[] cups; }
+    [Serializable] public class WorldData { public WLeague[] leagues; public WTeam[] teams; public WPlayer[] players; public WCup[] cups; public WCont[] conts; public WLegend[] legends; }
 
     // ---------- состояние карьеры (сохраняется целиком) ----------
     [Serializable]
@@ -19,6 +22,7 @@ namespace ElitePitch.Core
         public int team = -1; public float fit = 100; public int inj; public int num; public int mor = 75;
         public int goals, assists, apps, yc, saves; public float rs; public int rn;      // текущий сезон
         public int cGoals, cApps;                                                      // карьера
+        public bool legend, special;                                                   // легенда из пака, синяя карта
         public float Rating => rn > 0 ? rs / rn : 0f;
     }
 
@@ -29,6 +33,8 @@ namespace ElitePitch.Core
         public string form = "4-3-3"; public string tactic = "Сбалансированная";
         public List<int> squad = new List<int>();
         public List<int> xi = new List<int>();
+        public string conf = ""; public string country = "";   // для гостей Клубного ЧМ
+        public bool Guest => league == "guest";
     }
 
     [Serializable]
@@ -65,6 +71,25 @@ namespace ElitePitch.Core
         public int total; public int winner = -1;
         public CupRound Cur => rounds.Count > 0 && !rounds[rounds.Count - 1].done ? rounds[rounds.Count - 1] : null;
     }
+
+    [Serializable] public class ContDef { public string id, name, shortName, c1, c2; public List<WQ> q = new List<WQ>(); public float[] pr; }
+
+    [Serializable] public class Group { public string name; public List<int> teams = new List<int>(); public List<Row> table = new List<Row>(); }
+
+    [Serializable]
+    public class ContState
+    {
+        public string id, name, shortName, c1, c2; public float[] pr; public string mode = "lp";   // lp — общий этап, grp — группы
+        public int md; public List<int> teams = new List<int>(); public List<Row> table = new List<Row>(); public List<Group> groups = new List<Group>();
+        public List<CupRound> lp = new List<CupRound>(); public List<CupRound> ko = new List<CupRound>(); public int winner = -1; public int year;
+        public CupRound KoCur => ko.Count > 0 && !ko[ko.Count - 1].done ? ko[ko.Count - 1] : null;
+        public bool Has(int t) => teams.Contains(t);
+    }
+
+    [Serializable] public class ContWin { public int season; public string id; public int team; }
+    [Serializable] public class LgOrder { public string lid; public List<int> order = new List<int>(); }
+    [Serializable] public class BallonRow { public string name; public string team; public int goals; public float rating; public float score; public int pid; }
+    [Serializable] public class Award { public string title; public string name; public string team; public string detail; public int pid = -1; }
 
     [Serializable] public class Day { public string t = "L"; public int i; public string cup = ""; }   // L — тур лиги, C — раунд кубка
 
@@ -104,6 +129,14 @@ namespace ElitePitch.Core
         public int day;
         public List<Offer> offers = new List<Offer>();
         public int bought, sold;
+        public List<ContDef> contDefs = new List<ContDef>();
+        public List<ContState> conts = new List<ContState>();
+        public List<ContWin> contWins = new List<ContWin>();
+        public List<LgOrder> lastOrder = new List<LgOrder>();
+        public List<BallonRow> ballon = new List<BallonRow>();
+        public List<string> ballonWinners = new List<string>();
+        public List<Award> awards = new List<Award>();
+        public List<string> trophyKeys = new List<string>();   // «ключ|название» — новые трофеи для наград в монетах
         public bool seasonDone;
         public int nextId;
         public float ovr0;

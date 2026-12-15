@@ -1,6 +1,7 @@
 // Elite Pitch — точка входа. Сама создаёт интерфейс при запуске любой сцены: ничего настраивать в редакторе не нужно.
 using System;
 using System.IO;
+using System.Linq;
 using ElitePitch.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -246,6 +247,70 @@ namespace ElitePitch.UI
                 C = new Career(s); return true;
             }
             catch (Exception e) { Debug.LogException(e); return false; }
+        }
+
+        // ---------- аккаунт: монеты, открытые команды, инвентарь ----------
+        Account acc;
+        public Account Acc
+        {
+            get
+            {
+                if (acc == null)
+                {
+                    try { var j = PlayerPrefs.GetString("ep_acc", ""); acc = string.IsNullOrEmpty(j) ? null : JsonUtility.FromJson<Account>(j); } catch { acc = null; }
+                    if (acc == null) acc = new Account();
+                }
+                return acc;
+            }
+        }
+        public void SaveAcc() { PlayerPrefs.SetString("ep_acc", JsonUtility.ToJson(Acc)); PlayerPrefs.Save(); }
+
+        public bool TeamOpen(string name, int rating) => Acc.dev || Acc.open.Contains(name) || Shop.TeamPrice(rating) == 0;
+
+        /// Начисляет монеты за впервые выигранные трофеи и показывает окно
+        public void GrantTrophyCoins()
+        {
+            if (C == null || C.S.trophyKeys.Count == 0) return;
+            var got = new System.Collections.Generic.List<(string name, int r)>();
+            foreach (var k in C.S.trophyKeys)
+            {
+                var parts = k.Split('|'); string key = parts[0], name = parts.Length > 1 ? parts[1] : key;
+                if (Acc.won.Contains(key)) continue;
+                int r = Shop.TrophyReward(key, C.S); Acc.won.Add(key); Acc.coins += r; got.Add((name, r));
+            }
+            C.S.trophyKeys.Clear(); SaveAcc(); Save();
+            if (got.Count == 0) return;
+            Later(() => Modal(s =>
+            {
+                U.L(s, "Новый трофей в коллекции", "t-sm gold");
+                U.L(s, "Награда в монетах", "h2 gap");
+                var big = U.E(s, "row center gap"); var coin = Coin(big, 90); U.LC(big, "+" + got.Sum(x => x.r), "h1 gold").style.marginLeft = 24;
+                foreach (var g in got) { var row = U.E(s, "row gap-s"); U.L(row, g.name, "grow wrap"); U.LB(row, "+" + g.r, "gold"); }
+                U.L(s, $"Монеты даются один раз за каждый турнир, который вы впервые выиграли. Сейчас у вас {Acc.coins}.", "t-sm wrap gap");
+                U.Btn(s, "Забрать", () => CloseModal(), "btn-gold");
+                Sfx.Cheer();
+            }), 600);
+        }
+
+        public static VisualElement Coin(VisualElement parent, float size)
+        {
+            var c = U.E(parent, "center"); c.style.width = size; c.style.height = size; c.style.flexShrink = 0;
+            c.style.borderTopLeftRadius = c.style.borderTopRightRadius = c.style.borderBottomLeftRadius = c.style.borderBottomRightRadius = size / 2;
+            c.style.backgroundColor = Gfx.Hex("#F2C230"); c.style.borderLeftWidth = c.style.borderRightWidth = c.style.borderTopWidth = c.style.borderBottomWidth = size * .08f;
+            c.style.borderLeftColor = c.style.borderRightColor = c.style.borderTopColor = c.style.borderBottomColor = Gfx.Hex("#B8860B");
+            var l = U.LC(c, "E", ""); l.style.fontSize = size * .55f; l.style.color = Gfx.Hex("#7A5A00"); l.pickingMode = PickingMode.Ignore;
+            return c;
+        }
+
+        public static VisualElement CoinPill(VisualElement parent, int coins, System.Action onTap)
+        {
+            var p = U.E(parent, "row"); p.style.backgroundColor = Gfx.Hex("#152B20"); p.style.paddingLeft = 14; p.style.paddingRight = 24; p.style.height = 84;
+            p.style.borderTopLeftRadius = p.style.borderTopRightRadius = p.style.borderBottomLeftRadius = p.style.borderBottomRightRadius = 42;
+            p.style.borderLeftWidth = p.style.borderRightWidth = p.style.borderTopWidth = p.style.borderBottomWidth = 2;
+            p.style.borderLeftColor = p.style.borderRightColor = p.style.borderTopColor = p.style.borderBottomColor = Gfx.Hex("#5A4A10");
+            Coin(p, 56).style.marginRight = 14; U.LC(p, coins.ToString(), "t-big gold");
+            if (onTap != null) U.Tap(p, onTap);
+            return p;
         }
 
         public void DeleteSave() { try { if (HasSave) File.Delete(SavePath); } catch { } C = null; }
