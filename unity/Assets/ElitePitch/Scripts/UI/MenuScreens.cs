@@ -46,7 +46,7 @@ namespace ElitePitch.UI
             U.Btn(row2, "Промокод", () => App.I.Show(new ShopScreen(() => new MenuScreen(), "promo")), "grow");
             U.Btn(col, "Настройки", Settings, "btn-ghost");
             U.Space(col, 60);
-            U.L(col, "Версия 0.2 · Unity", "t-xs mid");
+            U.L(col, "Версия 0.3 · Unity", "t-xs mid");
         }
 
         public static void Settings()
