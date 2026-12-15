@@ -35,7 +35,7 @@ namespace ElitePitch.UI
                     foreach (var L in lights)
                     {
                         float dx = (u - L.x) * 1.0f, dy = (v - L.y) * 1.7f; float d = Mathf.Sqrt(dx * dx + dy * dy);
-                        float g = Mathf.Clamp01(1f - d / .55f); g = g * g * .22f;
+                        float g = Mathf.Clamp01(1f - d / .55f); g = g * g * .32f;
                         col += new Color(1f, .85f, .45f) * g;
                     }
                     if (withPitch && v < .30f)
@@ -94,7 +94,7 @@ namespace ElitePitch.UI
                     float v = (h - 1 - y) / (float)h;
                     Color col = d < 7 ? dark : Color.Lerp(light, baseC, Mathf.Clamp01(v * 1.4f));
                     if (d >= 7 && d < 10) col = Color.Lerp(col, Color.white, .35f);
-                    if (d >= 10 && x < w / 2 && v < .55f) col = Color.Lerp(col, Color.white, .08f);
+                    if (d >= 10 && x + v * h * .55f < w * .62f) col = Color.Lerp(col, Color.white, .10f);
                     col.a = a; px[y * w + x] = col;
                 }
             t.SetPixels(px); t.Apply(); cache[key] = t; return t;
@@ -106,9 +106,10 @@ namespace ElitePitch.UI
             float cx = w / 2f; float top = 4, side = 4, bottom = h - 4;
             float shoulder = h * .58f;
             float dTop = y - top - (Mathf.Abs(x - cx) < w * .3f ? 0 : (Mathf.Abs(x - cx) - w * .3f) * -.15f);
-            float halfW = y < shoulder ? (cx - side) : (cx - side) * Mathf.Sqrt(Mathf.Max(0, 1 - Mathf.Pow((y - shoulder) / (bottom - shoulder), 2)));
+            float tt = Mathf.Clamp01((y - shoulder) / (bottom - shoulder));
+            float halfW = y < shoulder ? (cx - side) : (cx - side) * (1 - Mathf.Pow(tt, 1.7f));
             float dSide = halfW - Mathf.Abs(x - cx);
-            if (y > shoulder) dSide *= .85f;
+            if (y > shoulder) dSide *= .7f;
             float dBottom = bottom - y;
             return Mathf.Min(dTop, Mathf.Min(dSide, dBottom));
         }

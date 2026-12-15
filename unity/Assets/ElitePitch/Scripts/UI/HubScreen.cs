@@ -28,7 +28,9 @@ namespace ElitePitch.UI
             U.L(ti, $"{C.MyL.name} · {C.SeasonLabel()} · {(C.S.seasonDone ? "сезон завершён" : $"тур {C.S.round + 1} из {C.Rounds}")}", "top-sub ell");
             var mcol = U.E(top); mcol.style.alignItems = Align.FlexEnd;
             U.L(mcol, Career.Money(C.S.budget), "money"); U.L(mcol, "бюджет", "t-xs");
-            var menu = U.E(top, "icon-btn"); U.L(menu, "≡", "btn-label"); U.Tap(menu, Menu);
+            var menu = U.E(top, "icon-btn"); menu.style.alignItems = Align.Center;
+            for (int i = 0; i < 3; i++) { var bar = U.E(menu); bar.style.width = 40; bar.style.height = 5; bar.style.marginTop = bar.style.marginBottom = 4; bar.style.backgroundColor = Color.white; bar.pickingMode = PickingMode.Ignore; }
+            U.Tap(menu, Menu);
 
             scroll = U.Scroll(r);
             content = U.E(scroll.contentContainer, "pad");

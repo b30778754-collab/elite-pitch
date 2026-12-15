@@ -88,8 +88,39 @@ namespace ElitePitch.UI
             layer = U.E(frame); layer.style.flexGrow = 1;
             overlay = U.E(frame); overlay.style.position = Position.Absolute; overlay.style.left = 0; overlay.style.right = 0; overlay.style.top = 0; overlay.style.bottom = 0; overlay.pickingMode = PickingMode.Ignore;
             root.RegisterCallback<NavigationCancelEvent>(e => GoBack());
+            root.RegisterCallback<KeyDownEvent>(e => { if (e.keyCode == KeyCode.Escape) GoBack(); });
+            root.schedule.Execute(() =>
+            {
+                var vt = root.panel?.visualTree; if (vt == null) return;
+                vt.RegisterCallback<NavigationCancelEvent>(e => GoBack());
+                vt.RegisterCallback<KeyDownEvent>(e => { if (e.keyCode == KeyCode.Escape) GoBack(); });
+            }).StartingIn(50);
+            EnsureInput();
             ApplySafeArea();
             Show(new MenuScreen());
+        }
+
+        /// Если в проекте включена только новая система ввода (Input System), интерфейсу нужен EventSystem с её модулем.
+        /// Создаём его через отражение, чтобы скрипты компилировались в любом проекте.
+        void EnsureInput()
+        {
+            bool legacy = true;
+            try { var _ = Input.mousePosition; } catch (InvalidOperationException) { legacy = false; }
+            oldInput = legacy;
+            if (legacy) return;
+            var esType = Type.GetType("UnityEngine.EventSystems.EventSystem, UnityEngine.UI");
+            var modType = Type.GetType("UnityEngine.InputSystem.UI.InputSystemUIInputModule, Unity.InputSystem");
+            if (esType == null || modType == null) { Debug.LogWarning("Elite Pitch: не найден EventSystem или Input System — включите Active Input Handling = Both"); return; }
+            if (FindAnyOf(esType)) return;
+            var go = new GameObject("EventSystem"); DontDestroyOnLoad(go);
+            go.AddComponent(esType); go.AddComponent(modType);
+        }
+
+        static bool FindAnyOf(Type t)
+        {
+            var arr = Resources.FindObjectsOfTypeAll(t);
+            foreach (var o in arr) { var c = o as Component; if (c != null && c.gameObject.scene.IsValid()) return true; }
+            return false;
         }
 
         void ApplySafeArea()
@@ -218,6 +249,6 @@ namespace ElitePitch.UI
 
         public void DeleteSave() { try { if (HasSave) File.Delete(SavePath); } catch { } C = null; }
 
-        void OnApplicationPause(bool p) { if (p) Save(); }
+        void OnApplicationPause(bool p) { if (p && !(cur is LiveScreen)) Save(); }
     }
 }

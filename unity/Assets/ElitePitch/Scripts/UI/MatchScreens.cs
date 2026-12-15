@@ -126,7 +126,9 @@ namespace ElitePitch.UI
                 case Ev.Penalty: tag = "ПЕН"; col = "#E5AC2E"; break;
                 case Ev.PenMiss: tag = "МИМО"; col = "#4A5C52"; break;
                 case Ev.Save: tag = "СЕЙВ"; col = "#4A5C52"; break;
-                case Ev.Half: case Ev.Full: case Ev.Kickoff: tag = "●"; col = "#F2C230"; break;
+                case Ev.Kickoff: tag = "СТАРТ"; col = "#1E6A42"; break;
+                case Ev.Half: tag = "ТАЙМ"; col = "#1E6A42"; break;
+                case Ev.Full: tag = "ФИНАЛ"; col = "#1E6A42"; break;
             }
             if (tag != null) { var tg = U.E(it, "ev-tag"); tg.style.backgroundColor = Gfx.Hex(col); U.L(tg, tag, "ev-tag-l"); }
             string team = e.side >= 0 ? C.T(m.Team(e.side)).name + ": " : "";
