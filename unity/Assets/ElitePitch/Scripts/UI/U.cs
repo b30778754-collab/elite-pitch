@@ -99,11 +99,55 @@ namespace ElitePitch.UI
             return b;
         }
 
-        public static VisualElement Avatar(VisualElement parent, Player p, string teamColor)
+        static readonly System.Collections.Generic.Dictionary<string, Texture2D> tex = new System.Collections.Generic.Dictionary<string, Texture2D>();
+        public static Texture2D Tex(string path)
         {
-            var a = E(parent, "avatar"); a.style.backgroundColor = Gfx.Hex(teamColor);
-            var parts = p.name.Split(' '); string ini = parts.Length >= 2 ? $"{parts[0][0]}{parts[parts.Length - 1][0]}" : p.name.Substring(0, Math.Min(2, p.name.Length));
-            var l = L(a, ini.ToUpper(), "avatar-l"); if (Light(teamColor)) l.style.color = Gfx.Hex("#263238"); return a;
+            if (!tex.TryGetValue(path, out var t)) { t = Resources.Load<Texture2D>("ElitePitch/" + path); tex[path] = t; }
+            return t;
+        }
+
+        /// Иконка из Resources/ElitePitch/Icons, перекрашенная в нужный цвет
+        public static VisualElement Icon(VisualElement parent, string name, float size, string color = "#FFFFFF")
+        {
+            var e = E(parent); e.style.width = size; e.style.height = size; e.style.flexShrink = 0; e.pickingMode = PickingMode.Ignore;
+            var t = Tex("Icons/" + name); if (t != null) e.style.backgroundImage = new StyleBackground(t);
+            e.style.unityBackgroundImageTintColor = Gfx.Hex(color);
+            return e;
+        }
+
+        static string FaceGroup(string np)
+        {
+            switch (np)
+            {
+                case "eng": case "fra": case "ger": return "eu";
+                case "esp": case "ita": return "sp";
+                case "bra": return "br";
+                case "afr": return "af";
+                case "kaz": case "kgz": case "uzb": case "tjk": return "ca";
+                case "chn": case "kor": case "jpn": return "ea";
+                default: return "ru";
+            }
+        }
+
+        /// Лицо игрока: светлый фон, футболка цвета клуба и нарисованная голова
+        public static VisualElement Avatar(VisualElement parent, Player p, string teamColor) => Face(parent, p, teamColor, 72);
+
+        public static VisualElement Face(VisualElement parent, Player p, string teamColor, float size)
+        {
+            var a = E(parent, "face"); a.style.width = size; a.style.height = size; a.style.flexShrink = 0;
+            a.style.borderTopLeftRadius = a.style.borderTopRightRadius = a.style.borderBottomLeftRadius = a.style.borderBottomRightRadius = size / 2;
+            a.style.backgroundImage = new StyleBackground(Gfx.Gradient("#F4F6F3", "#CFD8DA"));
+            if (p.legend) a.style.backgroundImage = new StyleBackground(p.special ? Gfx.Gradient("#CFE6FF", "#4D8FE0") : Gfx.Gradient("#FFF4CF", "#E2B33F"));
+            int h = 0; foreach (char ch in p.name) h = unchecked(h * 31 + ch);
+            int idx = (int)((uint)(h ^ (p.id * 7919)) % 36);
+            float z = size * 1.18f, off = -(z - size) / 2;
+            var shirt = E(a); shirt.pickingMode = PickingMode.Ignore; shirt.style.position = Position.Absolute; shirt.style.left = off; shirt.style.top = off + size * .04f; shirt.style.width = z; shirt.style.height = z;
+            var st = Tex("Faces/shirt"); if (st != null) shirt.style.backgroundImage = new StyleBackground(st);
+            shirt.style.unityBackgroundImageTintColor = Gfx.Hex(teamColor);
+            var head = E(a); head.pickingMode = PickingMode.Ignore; head.style.position = Position.Absolute; head.style.left = off; head.style.top = off + size * .04f; head.style.width = z; head.style.height = z;
+            var ht = Tex($"Faces/{FaceGroup(p.np)}_{idx}"); if (ht != null) head.style.backgroundImage = new StyleBackground(ht);
+            if (st == null || ht == null) { var parts = p.name.Split(' '); var l = L(a, (parts.Length >= 2 ? $"{parts[0][0]}{parts[parts.Length - 1][0]}" : p.name.Substring(0, Math.Min(2, p.name.Length))).ToUpper(), "avatar-l"); l.style.color = Gfx.Hex("#263238"); }
+            return a;
         }
 
         public static ScrollView Scroll(VisualElement parent)

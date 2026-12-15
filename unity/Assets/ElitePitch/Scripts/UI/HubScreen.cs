@@ -22,12 +22,11 @@ namespace ElitePitch.UI
             var t = C.My;
             // вкладки сверху (бирюзовая полоса)
             tabsRow = U.E(r, "toptabs");
-            var mb = U.E(tabsRow, "ttab"); mb.style.flexGrow = 0; mb.style.width = 90;
-            for (int i = 0; i < 3; i++) { var bar = U.E(mb); bar.style.width = 38; bar.style.height = 5; bar.style.marginTop = bar.style.marginBottom = 4; bar.style.backgroundColor = Color.white; bar.pickingMode = PickingMode.Ignore; }
-            U.Tap(mb, Menu);
+            var mb = U.E(tabsRow, "ttab"); mb.style.flexGrow = 0; mb.style.width = 100;
+            U.Icon(mb, "menu", 52); U.Tap(mb, Menu);
             foreach (var tb in Tabs)
             {
-                var b = U.E(tabsRow, "ttab" + (tb.id == Tab ? " on" : "")); U.L(b, tb.name, "ttab-l");
+                var b = U.E(tabsRow, "ttab" + (tb.id == Tab ? " on" : "")); U.Icon(b, TabIcon(tb.id), 46).AddToClassList("ico"); U.L(b, tb.name, "ttab-l");
                 var id = tb.id; U.Tap(b, () => SetTab(id));
             }
             // карточка клуба
@@ -49,8 +48,8 @@ namespace ElitePitch.UI
             var tb2 = U.E(tcol, "trust-bar"); var tf = U.E(tb2, "trust-fill"); tf.style.width = Length.Percent(C.S.trust);
             var mcol = U.E(sr); mcol.style.alignItems = Align.FlexEnd; mcol.style.marginLeft = 26; mcol.style.width = 260;
             U.LB(mcol, $"{t.squad.Count}/30 игроков", "t-sm"); U.LB(mcol, Career.Money(C.S.budget), "t-big").style.marginTop = 10;
-            var b1 = U.E(sr, "sqbtn"); U.LB(b1, "Тактика", "sqbtn-l"); U.Tap(b1, () => SetTab("squad"));
-            var b2 = U.E(sr, "sqbtn"); U.LB(b2, "Магазин", "sqbtn-l"); U.Tap(b2, () => App.I.Show(new ShopScreen(() => new HubScreen())));
+            var b1 = U.E(sr, "sqbtn"); U.Icon(b1, "tactic", 48); U.LB(b1, "Тактика", "sqbtn-l").style.fontSize = 20; U.Tap(b1, () => SetTab("squad"));
+            var b2 = U.E(sr, "sqbtn"); U.Icon(b2, "shop", 48); U.LB(b2, "Магазин", "sqbtn-l").style.fontSize = 20; U.Tap(b2, () => App.I.Show(new ShopScreen(() => new HubScreen())));
 
             scroll = U.Scroll(r);
             content = U.E(scroll.contentContainer, "pad");
@@ -58,18 +57,20 @@ namespace ElitePitch.UI
             // нижняя панель: меню и большая кнопка «Играть»
             var bottom = U.E(r, "bottom"); bottom.style.paddingTop = 18; bottom.style.paddingBottom = 18;
             var br = U.E(bottom, "row");
-            var ml = U.E(br, "menu-left"); var mll = U.LB(ml, "Меню", "t-big"); mll.style.color = Gfx.Hex(Gfx.Teal); U.Tap(ml, Menu);
+            var ml = U.E(br, "menu-left"); U.Icon(ml, "menu", 44, Gfx.Teal).style.marginRight = 14; var mll = U.LB(ml, "Меню", "t-big"); mll.style.color = Gfx.Hex(Gfx.Teal); U.Tap(ml, Menu);
             if (C.S.seasonDone)
             {
                 playBtn = U.E(br, "play-big"); U.LB(playBtn, "Итоги сезона", "play-big-l"); U.Tap(playBtn, () => App.I.Show(new SeasonScreen()));
             }
             else
             {
-                var quick = U.E(br, "menu-left"); quick.style.width = 220; var ql = U.LB(quick, "Быстро", "t-big"); ql.style.color = Gfx.Hex("#5F6F75"); U.Tap(quick, Quick);
-                playBtn = U.E(br, "play-big"); U.LB(playBtn, "Играть", "play-big-l"); U.Tap(playBtn, Play);
+                var quick = U.E(br, "menu-left"); quick.style.width = 230; U.Icon(quick, "forward", 40, "#5F6F75").style.marginRight = 10; var ql = U.LB(quick, "Быстро", "t-big"); ql.style.color = Gfx.Hex("#5F6F75"); U.Tap(quick, Quick);
+                playBtn = U.E(br, "play-big"); U.Icon(playBtn, "play", 52).style.marginRight = 18; U.LB(playBtn, "Играть", "play-big-l"); U.Tap(playBtn, Play);
             }
             Render();
         }
+
+        static string TabIcon(string id) => id == "overview" ? "home" : id == "squad" ? "squad" : id == "comp" ? "trophy" : id == "calendar" ? "calendar" : "transfers";
 
         void SetTab(string id)
         {
@@ -191,15 +192,17 @@ namespace ElitePitch.UI
                 int id = t.xi[i]; var sl = slots[i]; int slot = i;
                 var pp = U.E(pitch, "pp" + (id < 0 ? " pp-empty" : "") + (slot == selSlot ? " sel" : ""));
                 pp.style.left = Length.Percent(sl.x); pp.style.top = Length.Percent(sl.y * .92f + 3);
-                var shirt = U.E(pp, "pp-shirt"); shirt.style.backgroundColor = Gfx.Hex(sl.role == "GK" ? "#E5AC2E" : t.color);
                 if (id >= 0)
                 {
-                    var p = C.P(id); U.L(shirt, p.num > 0 ? p.num.ToString() : "", "pp-num");
+                    var p = C.P(id);
+                    var fc = U.Face(pp, p, sl.role == "GK" ? "#F5C542" : t.color, 88); fc.style.marginRight = 0;
+                    if (slot == selSlot) { fc.style.borderTopColor = fc.style.borderBottomColor = fc.style.borderLeftColor = fc.style.borderRightColor = Gfx.Hex("#F5C542"); fc.style.borderTopWidth = fc.style.borderBottomWidth = fc.style.borderLeftWidth = fc.style.borderRightWidth = 5; }
                     U.L(pp, LastName(p.name), "pp-name");
                     var o = U.L(pp, p.ovr.ToString(), "pp-ovr"); U.SetFont(o, U.Bold);
-                    if (p.pos != sl.role) o.style.backgroundColor = Gfx.Hex("#EB5A50");
+                    if (p.pos != sl.role) o.style.backgroundColor = Gfx.Hex("#D9534F");
+                    var fb = U.E(pp, "bar"); fb.style.width = 80; fb.style.height = 6; fb.style.marginTop = 4; var ff = U.E(fb, "bar-fill"); ff.style.width = Length.Percent(p.fit); ff.style.backgroundColor = Gfx.Hex(p.fit > 75 ? "#7CE0B5" : p.fit > 55 ? "#F5C542" : "#FF8A80");
                 }
-                else U.L(pp, Ref.PosRu(sl.role), "pp-name");
+                else { var sh = U.E(pp, "pp-shirt"); U.L(sh, Ref.PosRu(sl.role), "pp-num").style.fontSize = 22; }
                 U.Tap(pp, () => { selSlot = selSlot == slot ? -1 : slot; Render(); });
             }
             if (selSlot >= 0)
@@ -253,7 +256,7 @@ namespace ElitePitch.UI
             App.I.Modal(s =>
             {
                 var head = U.E(s, "row gap");
-                var av = U.Avatar(head, p, t.color); av.style.width = av.style.height = 150; av.style.borderTopLeftRadius = av.style.borderTopRightRadius = av.style.borderBottomLeftRadius = av.style.borderBottomRightRadius = 75;
+                var av = U.Face(head, p, t.color, 150);
                 var hi = U.E(head, "grow"); U.L(hi, p.name, "h2 wrap"); U.L(hi, $"{t.name} · {p.age} лет", "t-sm");
                 U.Ovr(head, p.ovr, 70);
                 var k = U.E(s, "card row"); k.style.paddingLeft = k.style.paddingRight = 6;

@@ -245,3 +245,8 @@
 .reward.done { opacity: 0.45; }
 .pill-btn { height: 120px; border-radius: 60px; background-color: #1F7A6C; padding-left: 60px; padding-right: 60px; justify-content: center; }
 .pp-s { width: 150px; height: 130px; translate: -75px -60px; }
+.face { overflow: hidden; margin-right: 20px; border-width: 2px; border-color: #FFFFFF; }
+.card { border-bottom-width: 3px; border-bottom-color: #D3DBDE; }
+.ttab { flex-direction: column; }
+.ttab .ico { margin-bottom: 4px; }
+.ttab-l { font-size: 21px; }

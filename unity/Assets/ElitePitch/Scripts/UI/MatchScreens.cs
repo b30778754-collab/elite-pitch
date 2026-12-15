@@ -41,8 +41,9 @@ namespace ElitePitch.UI
             var head = U.E(r); head.style.backgroundColor = Color.white; head.style.paddingLeft = head.style.paddingRight = 24; head.style.paddingTop = 22; head.style.paddingBottom = 18;
             head.style.borderBottomWidth = 1; head.style.borderBottomColor = Gfx.Hex("#DDE3E6");
             var mr = U.E(head, "row");
+            U.Icon(mr, "timer", 56, Gfx.Teal).style.marginRight = 16;
             var bar = U.E(mr, "minbar"); minFill = U.E(bar, "minbar-fill"); minFill.style.width = Length.Percent(0); minLabel = U.LB(minFill, "0'", "minbar-l");
-            var skip = U.E(mr, "sqbtn"); skip.style.width = 100; skip.style.height = 84; U.LB(skip, "»", "sqbtn-l").style.fontSize = 40; U.Tap(skip, SkipToEnd);
+            var skip = U.E(mr, "sqbtn"); skip.style.width = 100; skip.style.height = 84; U.Icon(skip, "forward", 48); U.Tap(skip, SkipToEnd);
             var cr = U.E(head, "row"); cr.style.marginTop = 16;
             var badge = U.E(cr, "center"); badge.style.width = 84; badge.style.height = 84; badge.style.borderTopLeftRadius = badge.style.borderTopRightRadius = badge.style.borderBottomLeftRadius = badge.style.borderBottomRightRadius = 14;
             badge.style.backgroundColor = Gfx.Hex(nm?.c1 ?? Gfx.Teal); U.LB(badge, Career.Short(nm?.comp ?? "Матч"), "t-sm").style.color = Color.white;
@@ -154,8 +155,7 @@ namespace ElitePitch.UI
                     if (x[i] < 0) continue; var p = C.P(x[i]);
                     float px = (100 - sl[i].y) * .48f + 1, py = sl[i].x; if (sd == 1) { px = 100 - px; py = 100 - py; }
                     var pp = U.E(pitch, "pp"); pp.style.left = Length.Percent(px); pp.style.top = Length.Percent(py * .86f + 7); pp.AddToClassList("pp-s");
-                    var shirt = U.E(pp, "pp-shirt"); shirt.style.width = shirt.style.height = 64; shirt.style.borderTopLeftRadius = shirt.style.borderTopRightRadius = shirt.style.borderBottomLeftRadius = shirt.style.borderBottomRightRadius = 32;
-                    shirt.style.backgroundColor = Gfx.Hex(sl[i].role == "GK" ? "#F5C542" : t.color); U.L(shirt, p.num > 0 ? p.num.ToString() : "", "pp-num").style.fontSize = 24;
+                    var fc = U.Face(pp, p, sl[i].role == "GK" ? "#F5C542" : t.color, 70); fc.style.marginRight = 0;
                     var o = U.LB(pp, p.ovr.ToString(), "pp-ovr"); o.style.right = 22;
                     var nmL = U.L(pp, LastName(p.name), "pp-name"); nmL.style.fontSize = 19; nmL.style.maxWidth = 150;
                     var fb = U.E(pp, "bar"); fb.style.width = 70; fb.style.height = 6; fb.style.marginTop = 4; var ff = U.E(fb, "bar-fill"); ff.style.width = Length.Percent(p.fit); ff.style.backgroundColor = Gfx.Hex(p.fit > 75 ? "#7CE0B5" : p.fit > 55 ? "#F5C542" : "#FF8A80");
