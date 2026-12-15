@@ -1110,6 +1110,13 @@ html[data-theme=teal] .mt::after{content:"";position:absolute;right:-30px;bottom
 html[data-theme=teal] .mh-wallet{border-radius:999px}
 /* нижняя панель */
 html[data-theme=teal] .mbar{background:rgba(255,255,255,.92);backdrop-filter:blur(10px)}
+
+.capb{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;background:#F5C542;color:#3A2A00;font:800 10.5px/1 'Golos Text',sans-serif;margin-left:6px;vertical-align:middle;box-shadow:0 1px 2px rgba(0,0,0,.3);flex-shrink:0}
+.capb.pre{margin:0 6px 0 0}.capb.fwc{position:absolute;left:-6px;bottom:-2px;margin:0;width:19px;height:19px;font-size:11px;z-index:2;border:2px solid #fff}
+.cap-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--rule);font-size:14px;cursor:pointer}
+.cap-line .capb{margin-left:0}
+.cap-tag{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--ink2);margin-right:auto}
+.cap-tag .capb{margin-left:0}
 </style>
 </head>
 <body>
@@ -1543,9 +1550,17 @@ function newMatch(hId,aId){const h=T(hId),a=T(aId);ensureNums(h);ensureNums(a);
   for(const t of[h,a]){if(t.id===G.my)ensureXI(t);else t.xi=autoXI(t);}
   return{hId,aId,min:0,hg:0,ag:0,ev:[],hx:h.xi.slice(),ax:a.xi.slice(),hs:FORMS[h.form],as:FORMS[a.form],ht:h.tactic,at:a.tactic,
     x0:{h:h.xi.slice(),a:a.xi.slice()},derby:!!derbyName(hId,aId),...pickWx(hId),hk:hId===G.my?chemF(G.chem):1,ak:aId===G.my?chemF(G.chem):1,hb:benchOf(h,h.xi),ab:benchOf(a,a.xi),subs:{h:0,a:0},shots:{h:0,a:0},sot:{h:0,a:0},poss:{h:0,n:0},yc:{},on:{},off:{},sv:{},rd:{},side:Object.fromEntries([...h.squad.map(id=>[id,'h']),...a.squad.map(id=>[id,'a'])]),played:new Set([...h.xi,...a.xi].filter(x=>x!=null)),done:false};}
+/* ---------- капитаны ---------- */
+function capOf(t){if(!t||!t.squad||!t.squad.length)return null;if(t.cap!=null&&t.squad.includes(t.cap))return t.cap;
+  const old=t.cap;let best=null,bv=-1;for(const id of t.squad){const p=P(id);if(!p||p.loan&&p.loan.from!==t.id)continue;const v=p.ovr+Math.min(p.age,33)*1.2+(p.pos==='GK'?-2:0);if(v>bv){bv=v;best=id;}}
+  t.cap=best;if(G&&t.id===G.my&&old!=null&&best!=null)try{news(`Новый капитан команды — ${P(best).name}`);}catch(e){}return best;}
+const isCap=p=>!!p&&W.teams[p.team]&&capOf(T(p.team))===p.id;
+const capB=p=>isCap(p)?'<b class="capb" title="Капитан">C</b>':'';
+function setCap(id){const me=T(G.my);if(!me.squad.includes(id))return;const old=capOf(me);me.cap=id;const p=P(id);p.mor=clamp(mor(p)+10,5,100);
+  if(old!=null&&old!==id){const o=P(old);o.mor=clamp(mor(o)-6,5,100);}news(`${p.name} — новый капитан команды`);save();toast(`${p.name} теперь капитан`);closeModal();renderContent();}
 function sideStr(m,s){const ids=m[s+'x'],slots=m[s+'s'],t=TACT[m[s+'t']]||TACT['Сбалансированная'];let A=0,Aw=0,D=0,Dw=0,M=0,Mw=0;
   for(let i=0;i<slots.length;i++){const sl=slots[i],w=ROLEW[sl[0]];Aw+=w.a;Dw+=w.d;Mw+=w.m;const id=ids[i];if(id==null)continue;const e=eff(P(id),sl[0]);A+=e*w.a;D+=e*w.d;M+=e*w.m;}
-  const k=m[s+'k']||1;const sm=(s==='h'?m.hId:m.aId)===G.my&&G.staff?staffMult():{a:1,d:1};return{a:A/Aw*t.a*k*sm.a,d:D/Dw*t.d*k*sm.d,m:M/Mw*k};}
+  let k=m[s+'k']||1;const cp=capOf(T(s==='h'?m.hId:m.aId));if(cp!=null&&ids.includes(cp))k*=1.015;const sm=(s==='h'?m.hId:m.aId)===G.my&&G.staff?staffMult():{a:1,d:1};return{a:A/Aw*t.a*k*sm.a,d:D/Dw*t.d*k*sm.d,m:M/Mw*k};}
 const GOALT=[p=>`ГОЛ! ${p} отправляет мяч в сетку`,p=>`ГОЛ! ${p} бьёт в дальний угол — без шансов`,p=>`ГОЛ! ${p} хладнокровно реализует выход один на один`,p=>`ГОЛ! Мощный удар — забивает ${p}`,p=>`ГОЛ! ${p} замыкает навес головой`,p=>`ГОЛ! ${p} добивает мяч после отскока`];
 const SAVET=[(p,g)=>`Удар ${p} — ${g} спасает`,(p,g)=>`${p} пробивает в створ, ${g} на месте`,(p,g)=>`${g} в прыжке тащит удар ${p}`];
 const MISST=[p=>`${p} бьёт мимо ворот`,p=>`${p} пробивает выше перекладины`,p=>`Опасный момент: ${p} не попадает в створ`];
@@ -1911,7 +1926,7 @@ function devB(p){return p.dev>0?`<span class="dev-up">▲${p.dev}</span>`:p.dev<
 function avgR(p){return p.rn?p.rs/p.rn:null;}
 function rateB(r,big){if(r==null)return'<span class="dim">—</span>';const c=r>=9?'r9':r>=8?'r8':r>=7?'r7':r>=6?'r6':'r5';return`<span class="rate ${c}${big?' big':''}">${r.toFixed(1)}</span>`;}
 function resB(r){return`<span class="res res-${r}">${{W:'В',D:'Н',L:'П'}[r]}</span>`;}
-function pLink(p,sz=30,sub=''){return`<div class="pcell lnk" onclick="event.stopPropagation();openPl(${p.id})">${face(p,sz)}<div style="min-width:0"><div class="nm">${esc(p.name)}${p.ps&&typeof PS!=="undefined"?`<span class="nm-ps">${p.ps.map(k=>psIcon(k,14)).join("")}</span>`:p.legend?'<span class="nm-ic">ИКОНА</span>':""}</div>${sub?`<div class="sb">${sub}</div>`:''}</div></div>`;}
+function pLink(p,sz=30,sub=''){return`<div class="pcell lnk" onclick="event.stopPropagation();openPl(${p.id})">${face(p,sz)}<div style="min-width:0"><div class="nm">${isCap(p)?'<b class="capb pre" title="Капитан">C</b>':''}${esc(p.name)}${p.ps&&typeof PS!=="undefined"?`<span class="nm-ps">${p.ps.map(k=>psIcon(k,14)).join("")}</span>`:p.legend?'<span class="nm-ic">ИКОНА</span>':""}</div>${sub?`<div class="sb">${sub}</div>`:''}</div></div>`;}
 
 function render(){if(typeof TIP!=='undefined'&&TIP&&UI.view!=='game'){const b=document.getElementById('tipbox');if(b)b.remove();document.querySelectorAll('.tip-hl').forEach(e=>e.classList.remove('tip-hl'));TIP=null;}
   if(UI.view!=='live'){if(TIMER){clearInterval(TIMER);TIMER=null;}stopAnim();}
@@ -2069,9 +2084,10 @@ function vSquad(){const me=T(G.my);ensureXI(me);ensureNums(me);const slots=FORMS
     const dnd=`ondragover="event.preventDefault();this.classList.add('drop')" ondragleave="this.classList.remove('drop')" ondrop="dropSlot(event,${i})"`;
     if(id==null)return`<div class="slot ${sel?'sel':''}" style="left:${s[1]}%;top:${s[2]}%" onclick="pickSlot(${i})" ${dnd}><div style="width:48px;height:48px;border-radius:50%;border:2px dashed rgba(255,255,255,.5);display:grid;place-items:center;font-size:22px">+</div><div class="n">${POS_RU[s[0]]}</div></div>`;
     const p=P(id),oop=p.pos!==s[0];
-    return`<div class="slot ${sel?'sel':''} ${oop?'oop':''} ${dim?'dimmed':''}" style="left:${s[1]}%;top:${s[2]}%" draggable="true" ondragstart="UI.drag={k:'slot',i:${i}}" onclick="pickSlot(${i})" ${dnd}><div class="fw">${face(p,48)}<span class="rl">${POS_RU[s[0]]}</span><span class="o">${p.ovr}</span></div><div class="n">${p.num?`<b class="shirt">${p.num}</b>`:''}${esc(shortName(p.name))}</div><div class="f"><i style="width:${p.fit}%;background:${fitColor(p.fit)}"></i></div></div>`;}).join('')}</div>`;
+    return`<div class="slot ${sel?'sel':''} ${oop?'oop':''} ${dim?'dimmed':''}" style="left:${s[1]}%;top:${s[2]}%" draggable="true" ondragstart="UI.drag={k:'slot',i:${i}}" onclick="pickSlot(${i})" ${dnd}><div class="fw">${face(p,48)}${isCap(p)?'<b class="capb fwc">C</b>':''}<span class="rl">${POS_RU[s[0]]}</span><span class="o">${p.ovr}</span></div><div class="n">${p.num?`<b class="shirt">${p.num}</b>`:''}${esc(shortName(p.name))}</div><div class="f"><i style="width:${p.fit}%;background:${fitColor(p.fit)}"></i></div></div>`;}).join('')}</div>`;
   const avg=Math.round(me.xi.filter(x=>x!=null).reduce((s,id)=>s+P(id).ovr,0)/11);
-  return`<div class="grid g-squad"><div class="panel"><div class="ph"><h3>Стартовый состав</h3><span class="hint">Средний рейтинг ${avg}</span></div>
+  const cpI=capOf(me),cpP=cpI!=null?P(cpI):null;
+  return`<div class="grid g-squad"><div class="panel"><div class="ph"><h3>Стартовый состав</h3><span class="hint">Средний рейтинг ${avg}</span></div>${cpP?`<div class="cap-line" onclick="openPl(${cpP.id})"><b class="capb">C</b> Капитан: <b>${esc(cpP.name)}</b> <span class="hint">${me.xi.includes(cpP.id)?'на поле: +1,5% к силе команды':'не в стартовом составе — бонуса нет'}. Сменить — в карточке игрока</span></div>`:''}
   <div class="pb" style="display:flex;gap:6px;flex-wrap:wrap;padding-bottom:4px">${Object.keys(FORMS).map(f=>`<span class="chip ${me.form===f?'on':''}" onclick="setForm('${f}')">${f}</span>`).join('')}</div>
   <div class="pb">${pitch}<div style="display:flex;gap:8px;margin-top:14px"><button class="btn btn-sm" onclick="autoPick()">Автосостав</button></div>
   <div class="howto"><b>Как поменять игрока:</b><br>1. Нажмите на игрока на поле.<br>2. Справа выберите, кто выйдет вместо него.<br><span class="dim">Ещё можно нажать «В основу» у запасного или перетащить игрока мышкой.</span></div></div></div>
@@ -2205,7 +2221,7 @@ function openPl(id){const p=P(id),t=T(p.team),mine=p.team===G.my;
   <div class="pstats"><div><span>Матчи</span><b>${p.apps}</b></div><div><span>Голы</span><b>${p.goals}</b></div><div><span>Передачи</span><b>${p.assists}</b></div><div><span>Средняя оценка</span><b>${avgR(p)!=null?avgR(p).toFixed(2):'—'}</b></div>
   <div><span>Карьера: игры</span><b>${p.capps+p.apps}</b></div><div><span>Карьера: голы</span><b>${p.cg+p.goals}</b></div><div><span>Карьера: пас</span><b>${p.ca+p.assists}</b></div><div><span>Голы в турнирах</span><b>${p.cupG||0}</b></div><div><span>Склонность к травмам</span><b style="font-size:18px">${p.ip<.9?'Низкая':p.ip<1.25?'Средняя':'Высокая'}</b></div></div></div>
   ${!isNT()&&p.loan?`<div class="m-b" style="padding-top:0"><div class="loan-note">${p.loan.from===G.my?`В аренде в «${esc(t.name)}» до конца сезона, потом вернётся в вашу команду.`:`На правах аренды из «${esc(T(p.loan.from).name)}» до конца сезона.`}</div></div>`:''}
-  <div class="m-f">${isNT()||p.loan?'':mine?`<button class="btn" onclick="closeModal();askExtend(${p.id})">Продлить контракт</button><button class="btn" onclick="loanOut(${p.id})">Отдать в аренду</button><button class="btn btn-danger" onclick="confirmSell(${p.id})">Продать за ${money(sellPrice(p))}</button>`:`<button class="btn" onclick="loanIn(${p.id})">Аренда за ${money(loanFee(p))}</button><button class="btn btn-ok" onclick="buy(${p.id})">Переговоры о покупке</button>`}<button class="btn" onclick="closeModal()">Закрыть</button></div>`);}
+  <div class="m-f">${mine?(isCap(p)?`<span class="cap-tag"><b class="capb">C</b> Капитан команды</span>`:`<button class="btn" onclick="setCap(${p.id})"><b class="capb">C</b> Сделать капитаном</button>`):''}${isNT()||p.loan?'':mine?`<button class="btn" onclick="closeModal();askExtend(${p.id})">Продлить контракт</button><button class="btn" onclick="loanOut(${p.id})">Отдать в аренду</button><button class="btn btn-danger" onclick="confirmSell(${p.id})">Продать за ${money(sellPrice(p))}</button>`:`<button class="btn" onclick="loanIn(${p.id})">Аренда за ${money(loanFee(p))}</button><button class="btn btn-ok" onclick="buy(${p.id})">Переговоры о покупке</button>`}<button class="btn" onclick="closeModal()">Закрыть</button></div>`);}
 function uploadPhoto(id,inp){const f=inp.files&&inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=112;const x=c.getContext('2d');
   const s=Math.min(img.width,img.height);x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,112,112);P(id).ph=c.toDataURL('image/jpeg',.85);save();toast('Фото сохранено');openPl(id);renderContent();};img.src=rd.result;};rd.readAsDataURL(f);}
 
