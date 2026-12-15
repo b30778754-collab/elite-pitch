@@ -403,7 +403,7 @@ namespace ElitePitch.UI
             string verdict = R.cup ? (f.w == my ? (R.trophy ? "Трофей!" : "Проходим дальше!") : "Вылет из кубка") : gf > ga ? "Победа!" : gf == ga ? "Ничья" : "Поражение";
             var sc = U.Scroll(r); var c = U.E(sc.contentContainer, "pad"); U.Space(c, 40);
             var hero = U.E(c, "card card-hero"); hero.style.backgroundImage = new StyleBackground(Gfx.Panel(gf > ga ? "#2E7D46" : gf == ga ? "#5A616C" : "#A3403A", .28f));
-            var v = U.L(hero, verdict, "h1 mid"); v.style.color = Gfx.Hex(gf > ga ? "#5CB85C" : gf == ga ? "#FFFFFF" : "#E5534B");
+            var v = U.L(hero, verdict, "h1 mid"); v.style.color = Gfx.Hex(gf > ga ? "#1F8A5B" : gf == ga ? "#263238" : "#E5534B");
             U.L(hero, R.comp ?? "", "t-sm mid gap wrap");
             if (R.trophy) { var cupI = U.E(hero, "trophy-ico"); cupI.style.width = 220; cupI.style.height = 256; cupI.style.backgroundImage = new StyleBackground(Gfx.Trophy()); U.FadeIn(cupI, 300); App.I.Later(() => App.I.Sfx.Trophy(), 300); }
             var sb = U.E(hero, "row");
@@ -425,7 +425,7 @@ namespace ElitePitch.UI
                 Stat(st, m.shots[0].ToString(), "Удары", m.shots[1].ToString());
                 Stat(st, m.sot[0].ToString(), "В створ", m.sot[1].ToString());
             }
-            foreach (var n in R.notes) { var nc = U.E(c, "card"); nc.style.borderTopColor = nc.style.borderBottomColor = nc.style.borderLeftColor = nc.style.borderRightColor = Gfx.Hex("#F2C230"); U.LB(nc, n, "wrap gold"); }
+            foreach (var n in R.notes) { var nc = U.E(c, "card"); nc.style.borderTopColor = nc.style.borderBottomColor = nc.style.borderLeftColor = nc.style.borderRightColor = Gfx.Hex("#D4921A"); U.LB(nc, n, "wrap gold"); }
             if (C.S.offers.Count > 0) U.L(c, $"Пришло предложение о покупке игрока — смотрите «Трансферы».", "t-sm gold wrap gap mid");
             if (R.income > 0) U.L(c, $"Доход за матч: {Career.Money(R.income)} · бюджет {Career.Money(C.S.budget)}", "t-sm green gap mid");
 
@@ -439,7 +439,7 @@ namespace ElitePitch.UI
                     var p = C.P(mine[i].Key); var row = U.E(card, "li" + (i == mine.Count - 1 ? " li-last" : "")); row.style.minHeight = 96; row.style.paddingTop = row.style.paddingBottom = 12;
                     U.PosBadge(row, p.pos); var nm = U.LB(row, p.name, "grow ell"); nm.style.marginLeft = 22;
                     if (i == 0) U.L(row, "лучший", "t-xs gold").style.marginRight = 18;
-                    var rv = U.LC(row, mine[i].Value.ToString("0.0"), "h3"); rv.style.color = Gfx.Hex(mine[i].Value >= 7.5f ? "#3CC173" : mine[i].Value >= 6.5f ? "#FFFFFF" : "#EB5A50");
+                    var rv = U.LC(row, mine[i].Value.ToString("0.0"), "h3"); rv.style.color = Gfx.Hex(mine[i].Value >= 7.5f ? "#1F8A5B" : mine[i].Value >= 6.5f ? "#263238" : "#EB5A50");
                 }
             }
             // другие матчи тура
@@ -496,7 +496,7 @@ namespace ElitePitch.UI
             for (int i = 0; i < st.Count; i++)
             {
                 var rr = st[i]; var t = C.T(rr.id); var row = U.E(card, "li" + (rr.id == C.S.my ? " mine" : "")); row.style.minHeight = 90; row.style.paddingTop = row.style.paddingBottom = 10;
-                var p = U.LB(row, (i + 1).ToString(), ""); p.style.width = 60; if (i == 0) p.style.color = Gfx.Hex("#F2C230");
+                var p = U.LB(row, (i + 1).ToString(), ""); p.style.width = 60; if (i == 0) p.style.color = Gfx.Hex("#D4921A");
                 U.Crest(row, t, 48).style.marginRight = 16; U.L(row, t.name, "grow ell"); U.LB(row, rr.pts.ToString(), "num");
             }
             U.Space(c, 30);
@@ -524,7 +524,7 @@ namespace ElitePitch.UI
             var sc = U.Scroll(r); var c = U.E(sc.contentContainer, "pad"); U.Space(c, 40);
             U.L(c, "Награды сезона", "h1 gap-s");
             U.L(c, $"Призовые за {sum.myPos}-е место: {Career.Money(sum.prize)} · бюджет {Career.Money(C.S.budget)} · доверие {C.S.trust}%", "t-sm wrap gap");
-            if (!string.IsNullOrEmpty(sum.moved)) { var mv = U.E(c, "card"); mv.style.borderTopColor = mv.style.borderBottomColor = mv.style.borderLeftColor = mv.style.borderRightColor = Gfx.Hex("#F2C230"); U.LB(mv, sum.moved, "gold wrap t-big"); }
+            if (!string.IsNullOrEmpty(sum.moved)) { var mv = U.E(c, "card"); mv.style.borderTopColor = mv.style.borderBottomColor = mv.style.borderLeftColor = mv.style.borderRightColor = Gfx.Hex("#D4921A"); U.LB(mv, sum.moved, "gold wrap t-big"); }
 
             // Золотой мяч
             if (C.S.ballon.Count > 0)
@@ -540,7 +540,7 @@ namespace ElitePitch.UI
                 {
                     var x = C.S.ballon[i]; bool mine = C.HasP(x.pid) && C.P(x.pid).team == C.S.my;
                     var row = U.E(card, "li" + (mine ? " mine" : "") + (i == C.S.ballon.Count - 1 ? " li-last" : "")); row.style.minHeight = 90;
-                    var n = U.LB(row, (i + 1).ToString(), ""); n.style.width = 56; if (i == 0) n.style.color = Gfx.Hex("#F2C230");
+                    var n = U.LB(row, (i + 1).ToString(), ""); n.style.width = 56; if (i == 0) n.style.color = Gfx.Hex("#D4921A");
                     var info = U.E(row, "grow"); U.LB(info, x.name, "ell"); U.L(info, x.team, "t-xs ell");
                     U.L(row, $"{x.goals} г. · {x.rating:0.00}", "t-sm");
                 }

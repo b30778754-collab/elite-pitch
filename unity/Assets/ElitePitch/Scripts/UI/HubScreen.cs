@@ -100,7 +100,7 @@ namespace ElitePitch.UI
             var nm = C.MyNext; var f = nm?.f;
             if (C.S.offers.Count > 0)
             {
-                var oc = U.E(c, "card row"); oc.style.borderTopColor = oc.style.borderBottomColor = oc.style.borderLeftColor = oc.style.borderRightColor = Gfx.Hex("#F2C230");
+                var oc = U.E(c, "card row"); oc.style.borderTopColor = oc.style.borderBottomColor = oc.style.borderLeftColor = oc.style.borderRightColor = Gfx.Hex("#D4921A");
                 U.L(oc, $"Предложений о покупке ваших игроков: {C.S.offers.Count}", "grow wrap"); U.L(oc, "›", "h2 gold");
                 U.Tap(oc, () => { tSeg = "offers"; SetTab("transfers"); });
             }
@@ -204,7 +204,7 @@ namespace ElitePitch.UI
             }
             if (selSlot >= 0)
             {
-                var hint = U.E(c, "card row"); hint.style.borderTopColor = hint.style.borderBottomColor = hint.style.borderLeftColor = hint.style.borderRightColor = Gfx.Hex("#F2C230");
+                var hint = U.E(c, "card row"); hint.style.borderTopColor = hint.style.borderBottomColor = hint.style.borderLeftColor = hint.style.borderRightColor = Gfx.Hex("#D4921A");
                 U.L(hint, $"Выбрана позиция {Ref.PosRu(slots[selSlot].role)}. Нажмите на игрока ниже, чтобы поставить его на это место.", "wrap grow t-sm");
             }
 
@@ -305,7 +305,7 @@ namespace ElitePitch.UI
                 var r = st[i]; var t = C.T(r.id);
                 var row = U.E(card, "li" + (r.id == C.S.my ? " mine" : "") + (i == L.Last() ? " li-last" : "")); row.style.minHeight = 96; row.style.paddingTop = row.style.paddingBottom = 14;
                 var pos = U.LB(row, (i + 1).ToString(), ""); pos.style.width = 60;
-                if (i == 0 || i < up) pos.style.color = Gfx.Hex(i == 0 ? "#F2C230" : "#3CC173"); else if (down > 0 && i >= n - down) pos.style.color = Gfx.Hex("#EB5A50");
+                if (i == 0 || i < up) pos.style.color = Gfx.Hex(i == 0 ? "#D4921A" : "#1F8A5B"); else if (down > 0 && i >= n - down) pos.style.color = Gfx.Hex("#EB5A50");
                 U.Crest(row, t, 52).style.marginRight = 18;
                 U.L(row, t.name, (r.id == C.S.my ? "b " : "") + "grow ell").style.fontSize = 32;
                 if (!mini) { U.L(row, r.p.ToString(), "num t-sm"); U.L(row, r.w.ToString(), "num t-sm"); U.L(row, r.d.ToString(), "num t-sm"); U.L(row, r.l.ToString(), "num t-sm"); }
@@ -340,7 +340,7 @@ namespace ElitePitch.UI
                 bool isNext = di == C.S.day && !C.S.seasonDone;
                 var row = U.E(card, "li" + (isNext ? " mine" : "")); row.style.minHeight = 104;
                 var rc = U.E(row); rc.style.width = 190; var ll = U.LB(rc, label, "ell"); U.L(rc, sub, "t-xs ell");
-                if (cupColor != null) ll.style.color = Gfx.Hex("#F2C230");
+                if (cupColor != null) ll.style.color = Gfx.Hex("#D4921A");
                 var hb = U.E(row, "badge"); hb.style.backgroundColor = Gfx.Hex(home ? "#2D4B3B" : "#1B3528"); U.L(hb, home ? "Д" : "Г", "badge-l"); hb.style.minWidth = 56; hb.style.marginRight = 20;
                 U.Crest(row, opp, 52).style.marginRight = 18;
                 U.L(row, opp.name, "grow ell");

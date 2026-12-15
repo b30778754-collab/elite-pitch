@@ -75,9 +75,11 @@ namespace ElitePitch.UI
             var c = E(parent, "crest");
             c.style.width = size; c.style.height = size * 148f / 128f; c.style.flexShrink = 0;
             c.style.backgroundImage = new StyleBackground(Gfx.Shield(t.color));
-            var l = L(c, Career.Short(t.name), "crest-txt"); l.style.fontSize = size * .3f;
+            var l = L(c, Career.Short(t.name), "crest-txt"); l.style.fontSize = size * .3f; if (Light(t.color)) l.style.color = Gfx.Hex("#263238");
             return c;
         }
+
+        public static bool Light(string hex) { var c = Gfx.Hex(hex); return c.r * .3f + c.g * .59f + c.b * .11f > .72f; }
 
         public static VisualElement PosBadge(VisualElement parent, string pos)
         {
@@ -101,7 +103,7 @@ namespace ElitePitch.UI
         {
             var a = E(parent, "avatar"); a.style.backgroundColor = Gfx.Hex(teamColor);
             var parts = p.name.Split(' '); string ini = parts.Length >= 2 ? $"{parts[0][0]}{parts[parts.Length - 1][0]}" : p.name.Substring(0, Math.Min(2, p.name.Length));
-            L(a, ini.ToUpper(), "avatar-l"); return a;
+            var l = L(a, ini.ToUpper(), "avatar-l"); if (Light(teamColor)) l.style.color = Gfx.Hex("#263238"); return a;
         }
 
         public static ScrollView Scroll(VisualElement parent)
