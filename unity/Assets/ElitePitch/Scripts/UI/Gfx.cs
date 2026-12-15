@@ -50,19 +50,16 @@ namespace ElitePitch.UI
             t.SetPixels(px); t.Apply(); cache[key] = t; return t;
         }
 
-        /// Сдержанная панель с лёгким оттенком цвета (клуба, турнира) сверху
-        public static Texture2D Panel(string hex, float k = .22f)
+        public const string Teal = "#1F7A6C";
+
+        /// Светлая панель с лёгким оттенком цвета сверху
+        public static Texture2D Panel(string hex, float k = .16f)
         {
-            var baseC = Hex("#1C1F26"); var c = Color.Lerp(baseC, Hex(hex), k); c.a = 1;
-            return Gradient("#" + ColorUtility.ToHtmlStringRGB(c), "#1C1F26");
+            var c = Color.Lerp(Color.white, Hex(hex), k); c.a = 1;
+            return Gradient("#" + ColorUtility.ToHtmlStringRGB(c), "#FFFFFF");
         }
 
-        /// Цвет шапки: цвет клуба, приглушённый до тёмного
-        public static Color Header(string hex)
-        {
-            var c = Hex(hex); Color.RGBToHSV(c, out var h, out var s, out var v);
-            var r = Color.HSVToRGB(h, Mathf.Min(s, .75f), Mathf.Clamp(v * .55f, .16f, .34f)); r.a = 1; return r;
-        }
+        public static Color Header(string hex) => Hex(Teal);
 
         public static Texture2D Gradient(string topHex, string bottomHex)
         {
@@ -77,9 +74,9 @@ namespace ElitePitch.UI
         {
             if (cache.TryGetValue("pitch", out var c)) return c;
             int w = 360, h = 504; var t = New(w, h); var px = new Color[w * h];
-            var g1 = Hex("#1F4A30"); var g2 = Hex("#1C442C");
+            var g1 = Hex("#33A55A"); var g2 = Hex("#2E9B53");
             for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) px[y * w + x] = ((y / 42) % 2 == 0) ? g1 : g2;
-            var line = new Color(1, 1, 1, .32f);
+            var line = new Color(1, 1, 1, .5f);
             void P(int x, int y) { if (x >= 0 && y >= 0 && x < w && y < h) px[y * w + x] = Color.Lerp(px[y * w + x], line, line.a * 1.6f); }
             void H(int x0, int x1, int y) { for (int x = x0; x <= x1; x++) { P(x, y); P(x, y + 1); } }
             void V(int x, int y0, int y1) { for (int y = y0; y <= y1; y++) { P(x, y); P(x + 1, y); } }
@@ -90,6 +87,15 @@ namespace ElitePitch.UI
             int sw = 80, sh = 26; H(w / 2 - sw / 2, w / 2 + sw / 2, m + sh); V(w / 2 - sw / 2, m, m + sh); V(w / 2 + sw / 2, m, m + sh);
             H(w / 2 - sw / 2, w / 2 + sw / 2, h - m - sh); V(w / 2 - sw / 2, h - m - sh, h - m); V(w / 2 + sw / 2, h - m - sh, h - m);
             t.SetPixels(px); t.Apply(); cache["pitch"] = t; return t;
+        }
+
+        /// Горизонтальное поле (для экрана матча): то же поле, повёрнутое на 90°
+        public static Texture2D PitchH()
+        {
+            if (cache.TryGetValue("pitchH", out var c)) return c;
+            var v = Pitch(); int w = v.height, h = v.width; var t = New(w, h); var src = v.GetPixels(); var px = new Color[w * h];
+            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) px[y * w + x] = src[x * v.width + (v.width - 1 - y)];
+            t.SetPixels(px); t.Apply(); cache["pitchH"] = t; return t;
         }
 
         /// Щит эмблемы клуба (сглаженный, со светлым бликом)

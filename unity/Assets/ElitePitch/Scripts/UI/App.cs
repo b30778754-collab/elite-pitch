@@ -17,6 +17,8 @@ namespace ElitePitch.UI
         public virtual void OnHide() { }
     }
 
+    [Serializable] public class SlotInfo { public string team, color, league, season, stage, date; public int trophies; }
+
     public class App : MonoBehaviour
     {
         public static App I;
@@ -56,7 +58,7 @@ namespace ElitePitch.UI
             Application.targetFrameRate = 60;
             QualitySettings.vSyncCount = 0;
             if (Application.isMobilePlatform) { UnityEngine.Screen.orientation = ScreenOrientation.Portrait; UnityEngine.Screen.sleepTimeout = SleepTimeout.NeverSleep; }
-            if (Camera.main != null) { Camera.main.clearFlags = CameraClearFlags.SolidColor; Camera.main.backgroundColor = Gfx.Hex("#0A1711"); }
+            if (Camera.main != null) { Camera.main.clearFlags = CameraClearFlags.SolidColor; Camera.main.backgroundColor = Gfx.Hex("#EDF0F2"); }
             Sfx = gameObject.AddComponent<Sfx>();
             U.Body = Resources.Load<Font>("ElitePitch/Fonts/GolosText-500");
             U.Bold = Resources.Load<Font>("ElitePitch/Fonts/GolosText-700");
@@ -232,6 +234,8 @@ namespace ElitePitch.UI
                 var tmp = SavePath + ".tmp"; File.WriteAllText(tmp, JsonUtility.ToJson(C.S));
                 if (File.Exists(SavePath)) File.Delete(SavePath);
                 File.Move(tmp, SavePath);
+                var nm = C.MyNext;
+                PlayerPrefs.SetString("ep_slot", JsonUtility.ToJson(new SlotInfo { team = C.My.name, color = C.My.color, league = C.MyL.name, season = C.SeasonLabel(), stage = C.S.seasonDone || nm == null ? "сезон завершён" : nm.compShort, date = Career.FmtDate(C.DayDate(C.S.day)) + " " + C.DayDate(C.S.day).Year, trophies = C.S.trophies.Count }));
             }
             catch (Exception e) { Debug.LogException(e); Toast("Не удалось сохранить игру"); }
         }
@@ -304,16 +308,17 @@ namespace ElitePitch.UI
 
         public static VisualElement CoinPill(VisualElement parent, int coins, System.Action onTap)
         {
-            var p = U.E(parent, "row"); p.style.backgroundColor = Gfx.Hex("#152B20"); p.style.paddingLeft = 14; p.style.paddingRight = 24; p.style.height = 84;
+            var p = U.E(parent, "row"); p.style.backgroundColor = Color.white; p.style.paddingLeft = 14; p.style.paddingRight = 24; p.style.height = 84;
             p.style.borderTopLeftRadius = p.style.borderTopRightRadius = p.style.borderBottomLeftRadius = p.style.borderBottomRightRadius = 42;
             p.style.borderLeftWidth = p.style.borderRightWidth = p.style.borderTopWidth = p.style.borderBottomWidth = 2;
-            p.style.borderLeftColor = p.style.borderRightColor = p.style.borderTopColor = p.style.borderBottomColor = Gfx.Hex("#5A4A10");
-            Coin(p, 56).style.marginRight = 14; U.LC(p, coins.ToString(), "t-big gold");
+            p.style.borderLeftColor = p.style.borderRightColor = p.style.borderTopColor = p.style.borderBottomColor = Gfx.Hex("#DDE3E6");
+            Coin(p, 56).style.marginRight = 14; var cl = U.LB(p, coins.ToString(), "t-big"); cl.style.color = Gfx.Hex("#B7790A");
             if (onTap != null) U.Tap(p, onTap);
             return p;
         }
 
-        public void DeleteSave() { try { if (HasSave) File.Delete(SavePath); } catch { } C = null; }
+        public void DeleteSave() { try { if (HasSave) File.Delete(SavePath); } catch { } C = null; PlayerPrefs.DeleteKey("ep_slot"); }
+        public SlotInfo Slot { get { try { var j = PlayerPrefs.GetString("ep_slot", ""); return string.IsNullOrEmpty(j) ? null : JsonUtility.FromJson<SlotInfo>(j); } catch { return null; } } }
 
         void OnApplicationPause(bool p) { if (p && !(cur is LiveScreen)) Save(); }
     }

@@ -20,40 +20,53 @@ namespace ElitePitch.UI
         public override void Build(VisualElement r)
         {
             var t = C.My;
-            // верхняя панель
-            var top = U.E(r, "top"); top.style.backgroundColor = Gfx.Header(t.color);
-            U.Crest(top, t, 84);
-            var ti = U.E(top, "grow"); ti.style.marginLeft = 26;
-            U.L(ti, t.name, "top-name ell");
+            // вкладки сверху (бирюзовая полоса)
+            tabsRow = U.E(r, "toptabs");
+            var mb = U.E(tabsRow, "ttab"); mb.style.flexGrow = 0; mb.style.width = 90;
+            for (int i = 0; i < 3; i++) { var bar = U.E(mb); bar.style.width = 38; bar.style.height = 5; bar.style.marginTop = bar.style.marginBottom = 4; bar.style.backgroundColor = Color.white; bar.pickingMode = PickingMode.Ignore; }
+            U.Tap(mb, Menu);
+            foreach (var tb in Tabs)
+            {
+                var b = U.E(tabsRow, "ttab" + (tb.id == Tab ? " on" : "")); U.L(b, tb.name, "ttab-l");
+                var id = tb.id; U.Tap(b, () => SetTab(id));
+            }
+            // карточка клуба
+            var cc = U.E(r, "clubcard");
+            var cb = U.E(cc, "crest-box"); U.Crest(cb, t, 110);
+            var ti = U.E(cc, "grow"); ti.style.marginLeft = 24;
+            U.LB(ti, t.name, "club-name ell");
+            var pos = C.MyPos; U.L(ti, $"{pos}° {C.MyL.name}", "club-sub ell");
             var nmx = C.MyNext;
-            U.L(ti, $"{C.MyL.name} · {C.SeasonLabel()} · {(C.S.seasonDone || nmx == null ? "сезон завершён" : nmx.compShort)}", "top-sub ell");
-            var mcol = U.E(top); mcol.style.alignItems = Align.FlexEnd;
-            U.L(mcol, Career.Money(C.S.budget), "money"); U.L(mcol, "бюджет", "t-xs");
-            var menu = U.E(top, "icon-btn"); menu.style.alignItems = Align.Center;
-            for (int i = 0; i < 3; i++) { var bar = U.E(menu); bar.style.width = 40; bar.style.height = 5; bar.style.marginTop = bar.style.marginBottom = 4; bar.style.backgroundColor = Color.white; bar.pickingMode = PickingMode.Ignore; }
-            U.Tap(menu, Menu);
+            U.LB(ti, C.S.seasonDone || nmx == null ? $"Сезон {C.SeasonLabel()} завершён" : nmx.compShort, "club-sub ell");
+            if (nmx != null)
+            {
+                var nb = U.E(cc, "nextbox"); var vr = U.E(nb, "row"); U.Crest(vr, C.T(nmx.f.h), 54); var vsl = U.LB(vr, "VS", "t-sm"); vsl.style.marginLeft = 10; vsl.style.marginRight = 10; U.Crest(vr, C.T(nmx.f.a), 54);
+                U.LB(nb, Career.FmtDate(nmx.date) + " " + nmx.date.Year, "nextbox-date");
+            }
+            // доверие, бюджет, состав
+            var sr = U.E(r, "statsrow");
+            var tcol = U.E(sr, "grow"); var trow = U.E(tcol, "row"); U.LB(trow, "Доверие", "grow"); U.LB(trow, C.S.trust.ToString(), "");
+            var tb2 = U.E(tcol, "trust-bar"); var tf = U.E(tb2, "trust-fill"); tf.style.width = Length.Percent(C.S.trust);
+            var mcol = U.E(sr); mcol.style.alignItems = Align.FlexEnd; mcol.style.marginLeft = 26; mcol.style.width = 260;
+            U.LB(mcol, $"{t.squad.Count}/30 игроков", "t-sm"); U.LB(mcol, Career.Money(C.S.budget), "t-big").style.marginTop = 10;
+            var b1 = U.E(sr, "sqbtn"); U.LB(b1, "Тактика", "sqbtn-l"); U.Tap(b1, () => SetTab("squad"));
+            var b2 = U.E(sr, "sqbtn"); U.LB(b2, "Магазин", "sqbtn-l"); U.Tap(b2, () => App.I.Show(new ShopScreen(() => new HubScreen())));
 
             scroll = U.Scroll(r);
             content = U.E(scroll.contentContainer, "pad");
 
-            // нижняя панель: кнопка матча и вкладки
-            var bottom = U.E(r, "bottom");
+            // нижняя панель: меню и большая кнопка «Играть»
+            var bottom = U.E(r, "bottom"); bottom.style.paddingTop = 18; bottom.style.paddingBottom = 18;
             var br = U.E(bottom, "row");
+            var ml = U.E(br, "menu-left"); var mll = U.LB(ml, "Меню", "t-big"); mll.style.color = Gfx.Hex(Gfx.Teal); U.Tap(ml, Menu);
             if (C.S.seasonDone)
             {
-                playBtn = U.Btn(br, "Итоги сезона", () => App.I.Show(new SeasonScreen()), "btn-gold grow");
-                playBtn.style.marginBottom = 0;
+                playBtn = U.E(br, "play-big"); U.LB(playBtn, "Итоги сезона", "play-big-l"); U.Tap(playBtn, () => App.I.Show(new SeasonScreen()));
             }
             else
             {
-                var quick = U.Btn(br, "Быстро", Quick, "btn-ghost"); quick.style.marginBottom = 0; quick.style.marginRight = 18; quick.style.width = 300;
-                playBtn = U.Btn(br, "Играть матч", Play, "btn-gold grow"); playBtn.style.marginBottom = 0;
-            }
-            tabsRow = U.E(bottom, "tabs");
-            foreach (var tb in Tabs)
-            {
-                var b = U.E(tabsRow, "tab" + (tb.id == Tab ? " on" : "")); U.E(b, "tab-dot"); U.L(b, tb.name, "tab-label");
-                var id = tb.id; U.Tap(b, () => SetTab(id));
+                var quick = U.E(br, "menu-left"); quick.style.width = 220; var ql = U.LB(quick, "Быстро", "t-big"); ql.style.color = Gfx.Hex("#5F6F75"); U.Tap(quick, Quick);
+                playBtn = U.E(br, "play-big"); U.LB(playBtn, "Играть", "play-big-l"); U.Tap(playBtn, Play);
             }
             Render();
         }
@@ -62,7 +75,7 @@ namespace ElitePitch.UI
         {
             if (Tab == id) { scroll.scrollOffset = Vector2.zero; return; }
             Tab = id; selSlot = -1;
-            int i = 0; foreach (var c in tabsRow.Children()) { c.EnableInClassList("on", Tabs[i++].id == id); }
+            int i = -1; foreach (var c in tabsRow.Children()) { if (i >= 0) c.EnableInClassList("on", Tabs[i].id == id); i++; }
             Render(); scroll.scrollOffset = Vector2.zero;
         }
 
@@ -197,24 +210,27 @@ namespace ElitePitch.UI
 
             // список
             var card = U.E(c, "card card-tight");
-            var th = U.E(card, "th"); U.L(th, "Игрок", "th-l grow"); U.L(th, "Свеж.", "th-l").style.width = 150; U.L(th, "OVR", "th-l num-w");
+            var th = U.E(card, "th"); U.L(th, $"Игроки ({t.squad.Count})", "th-l grow"); U.L(th, "Поз", "th-l").style.width = 96; U.L(th, "Возр", "th-l num"); U.L(th, "Стоим.", "th-l").style.width = 130; U.L(th, "Сила", "th-l num-w");
             var list = C.SortedSquad(t);
             var xiSet = new HashSet<int>(t.xi);
-            string lastPos = null;
+            string lastPos = null; int topId = list.OrderByDescending(p => p.ovr).First().id;
             foreach (var p in list.OrderBy(p => xiSet.Contains(p.id) ? 0 : 1).ThenBy(p => Ref.PosOrder(p.pos)).ThenByDescending(p => p.ovr))
             {
                 bool inXi = xiSet.Contains(p.id);
                 string grp = inXi ? "Основной состав" : "Запас";
-                if (grp != lastPos) { var g = U.E(card, "th"); U.L(g, grp, "th-l gold"); lastPos = grp; }
-                var row = U.E(card, "li");
+                if (grp != lastPos) { var g = U.E(card, "th"); U.LB(g, grp, "th-l"); lastPos = grp; }
+                var row = U.E(card, "li"); row.style.paddingLeft = 18; row.style.paddingRight = 18;
                 if (selSlot >= 0 && t.xi[selSlot] == p.id) row.AddToClassList("mine");
-                U.PosBadge(row, p.pos);
-                var info = U.E(row, "grow"); info.style.marginLeft = 22;
-                var nm = U.LB(info, (p.num > 0 ? p.num + ". " : "") + p.name, "ell");
-                string sub = $"{p.age} лет"; if (p.inj > 0) sub += $" · травма {p.inj} {Career.Plural(p.inj, "тур", "тура", "туров")}"; if (p.goals > 0) sub += $" · {p.goals} г."; if (p.rn > 0) sub += $" · {p.Rating:0.0}";
-                var sl = U.L(info, sub, "t-xs"); if (p.inj > 0) sl.style.color = Gfx.Hex("#EB5A50");
-                var fb = U.E(row); fb.style.width = 150; fb.style.marginRight = 10; U.Bar(fb, p.fit); U.L(fb, $"{Mathf.RoundToInt(p.fit)}%", "t-xs");
-                U.Ovr(row, p.ovr, avg);
+                U.Avatar(row, p, t.color).style.marginRight = 16;
+                var info = U.E(row, "grow");
+                var nm = U.LB(info, (p.legend ? "★ " : "") + p.name, "ell"); nm.style.fontSize = 28;
+                U.Bar(info, p.fit, p.fit > 80 ? "#1F8A7A" : p.fit > 60 ? "#E8A23A" : "#D9534F", 220).style.marginTop = 8;
+                string sub = p.inj > 0 ? $"травма {p.inj} {Career.Plural(p.inj, "тур", "тура", "туров")}" : (p.goals > 0 ? $"{p.goals} г." : "") + (p.rn > 0 ? $" {p.Rating:0.0}" : "");
+                var sl = U.L(info, sub.Trim(), "t-xs"); if (p.inj > 0) sl.style.color = Gfx.Hex("#D9534F");
+                var pb = U.E(row); pb.style.width = 96; U.PosBadge(pb, p.pos);
+                U.L(row, p.age.ToString(), "num t-sm").style.color = Gfx.Hex(p.age >= 33 ? "#D9534F" : "#263238");
+                var val = U.L(row, Career.Money(Career.Value(p)), "t-xs"); val.style.width = 130; val.style.color = Gfx.Hex("#3F4F55");
+                var ow = U.E(row, "center"); ow.style.width = 90; U.Ovr(ow, p.ovr, avg);
                 var pid = p.id;
                 U.Tap(row, () =>
                 {

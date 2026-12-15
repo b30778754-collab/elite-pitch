@@ -23,6 +23,22 @@ namespace ElitePitch.Core
         Dictionary<int, Player> pIndex;
 
         public Career(GameState s) { S = s; Reindex(); }
+
+        /// Матчи текущего дня, сыгранные «вживую» (весь тур на экране); используются вместо новой симуляции
+        public Dictionary<Fixture, Match> Pre = new Dictionary<Fixture, Match>();
+        Match Get(Fixture f, bool my, Match mine) => my && mine != null ? mine : Pre.TryGetValue(f, out var pm) ? pm : new Match(this, f.h, f.a);
+
+        /// Все матчи текущего дня (тур лиги, раунд кубка или еврокубка)
+        public List<Fixture> DayFixtures()
+        {
+            var d = CurDay; if (d == null) return new List<Fixture>();
+            if (d.t == "L") return MyLS.sched[d.i].fx;
+            if (d.t == "C") { var cr = Cup(d.cup)?.Cur; return cr != null ? cr.fx : new List<Fixture>(); }
+            var cs = Cont(d.t == "W" ? "cwc" : d.cup); if (cs == null) return new List<Fixture>();
+            if (d.i < cs.md) return d.i < cs.lp.Count ? cs.lp[d.i].fx : new List<Fixture>();
+            return cs.KoCur?.fx ?? new List<Fixture>();
+        }
+        public bool DayIsKo() { var d = CurDay; if (d == null) return false; if (d.t == "C") return true; if (d.t == "L") return false; var cs = Cont(d.t == "W" ? "cwc" : d.cup); return cs != null && d.i >= cs.md; }
         public void Reindex() { pIndex = new Dictionary<int, Player>(); foreach (var p in S.players) pIndex[p.id] = p; }
 
         public Player P(int id) => pIndex[id];
@@ -345,6 +361,7 @@ namespace ElitePitch.Core
         {
             var d = CurDay; if (d == null) return null;
             var res = ProcessDay(d, mine);
+            Pre.Clear();
             S.day++;
             res.notes.AddRange(AutoAdvance());
             if (S.day >= S.days.Count) { AdvanceOthers(true); S.seasonDone = true; }
@@ -360,7 +377,7 @@ namespace ElitePitch.Core
                 foreach (var f in rd.fx)
                 {
                     bool my = f.h == S.my || f.a == S.my;
-                    var m = my && mine != null ? mine : new Match(this, f.h, f.a);
+                    var m = Get(f, my, mine);
                     var R = Record(m, f); Apply(ls, f);
                     if (my) { res.myFx = f; res.myMatch = m; res.ratings = R; f.scorers = Scorers(m); }
                     else res.others.Add(f);
@@ -380,7 +397,7 @@ namespace ElitePitch.Core
                 foreach (var f in cr.fx)
                 {
                     bool my = f.h == S.my || f.a == S.my;
-                    var m = my && mine != null ? mine : new Match(this, f.h, f.a);
+                    var m = Get(f, my, mine);
                     m.ko = true;
                     var R = Record(m, f); winners.Add(f.w);
                     if (my) { res.myFx = f; res.myMatch = m; res.ratings = R; f.scorers = Scorers(m); }

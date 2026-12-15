@@ -170,7 +170,7 @@ namespace ElitePitch.Core
             foreach (var f in rd.fx)
             {
                 bool my = f.h == S.my || f.a == S.my;
-                var m = my && mine != null ? mine : new Match(this, f.h, f.a);
+                var m = Get(f, my, mine);
                 m.ko = ko;
                 var R = Record(m, f);
                 if (!ko)

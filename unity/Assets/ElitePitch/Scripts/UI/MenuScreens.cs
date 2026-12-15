@@ -1,3 +1,4 @@
+using System;
 // Elite Pitch — главное меню, выбор лиги и клуба
 using System.Collections.Generic;
 using System.Linq;
@@ -9,31 +10,64 @@ namespace ElitePitch.UI
 {
     public class MenuScreen : Page
     {
+        static readonly (string title, string what)[] Daily = { ("+30 монет", "c30"), ("Батончик", "bar"), ("+50 монет", "c50"), ("Доверие", "trust") };
+
         public override void Build(VisualElement r)
         {
-            var bg = U.E(r, "ep-bg"); bg.style.backgroundImage = new StyleBackground(Gfx.Gradient("#1B1F27", "#111317")); bg.pickingMode = PickingMode.Ignore;
-            var stripe = U.E(r); stripe.style.position = Position.Absolute; stripe.style.left = 0; stripe.style.top = 0; stripe.style.bottom = 0; stripe.style.width = 10; stripe.style.backgroundColor = Gfx.Hex("#3F7FEA"); stripe.pickingMode = PickingMode.Ignore;
-            var tr = U.E(r, "row pad"); tr.style.justifyContent = Justify.FlexEnd; tr.style.paddingTop = 30;
-            App.CoinPill(tr, App.I.Acc.coins, () => App.I.Show(new ShopScreen(() => new MenuScreen())));
-            var col = U.E(r, "pad"); col.style.flexGrow = 1; col.style.justifyContent = Justify.Center;
-            U.Space(col, 40);
-            U.L(col, "Elite", "menu-title");
-            U.L(col, "Pitch", "menu-title2");
-            U.L(col, "Футбольный менеджер · 21 лига · 358 клубов", "menu-sub");
-            U.Space(col, 120);
+            var A = App.I.Acc;
+            // шапка
+            var head = U.E(r); head.style.backgroundColor = Gfx.Hex(Gfx.Teal); head.style.paddingLeft = head.style.paddingRight = 28; head.style.paddingTop = 26; head.style.paddingBottom = 30;
+            var hr = U.E(head, "row");
+            var title = U.LB(hr, "Elite Pitch", "grow"); title.style.fontSize = 42; title.style.color = Color.white;
+            var set = U.E(hr, "icon-btn"); U.L(set, "···", "btn-label"); U.Tap(set, Settings);
+            var cards = U.E(head, "row"); cards.style.marginTop = 26;
+            var cc = U.E(cards, "card center grow"); cc.style.marginRight = 14; cc.style.marginBottom = 0; cc.style.paddingTop = cc.style.paddingBottom = 18;
+            U.L(cc, "МОНЕТЫ ELITE", "t-xs").style.color = Gfx.Hex(Gfx.Teal);
+            var cr = U.E(cc, "row"); cr.style.marginTop = 6; App.Coin(cr, 50).style.marginRight = 12; var cv = U.LB(cr, A.coins.ToString(), "h2"); cv.style.color = Gfx.Hex("#B7790A");
+            var sc = U.E(cards, "card center grow"); sc.style.marginBottom = 0; sc.style.paddingTop = sc.style.paddingBottom = 18;
+            U.L(sc, "МАГАЗИН", "t-xs").style.color = Gfx.Hex(Gfx.Teal); U.LB(sc, "Паки · Боксы", "t-big").style.marginTop = 6;
+            U.Tap(cc, () => App.I.Show(new ShopScreen(() => new MenuScreen())));
+            U.Tap(sc, () => App.I.Show(new ShopScreen(() => new MenuScreen())));
 
-            bool has = App.I.HasSave;
-            if (has)
+            var scroll = U.Scroll(r); var c = U.E(scroll.contentContainer, "pad"); c.style.paddingTop = 24;
+            // ежедневная награда
+            DailyRewards(c);
+            // слот сохранения
+            var slot = App.I.HasSave ? App.I.Slot : null;
+            if (App.I.HasSave)
             {
-                U.Btn(col, "Продолжить карьеру", () =>
+                var card = U.E(c, "save-card"); card.style.marginTop = 26;
+                var tag = U.E(card, "row"); tag.style.position = Position.Absolute; tag.style.left = 24; tag.style.top = 22; tag.style.backgroundColor = Gfx.Hex("#37474F"); tag.style.paddingLeft = tag.style.paddingRight = 12; tag.style.borderTopLeftRadius = tag.style.borderTopRightRadius = tag.style.borderBottomLeftRadius = tag.style.borderBottomRightRadius = 8;
+                U.LB(tag, slot?.season ?? "карьера", "t-xs").style.color = Color.white;
+                if (slot != null && slot.trophies > 0) { var tr = U.LB(card, $"Трофеев: {slot.trophies}", "t-xs"); tr.style.position = Position.Absolute; tr.style.right = 24; tr.style.top = 24; }
+                U.Space(card, 40);
+                U.Crest(card, new Team { name = slot?.team ?? "Клуб", color = slot?.color ?? Gfx.Teal }, 130);
+                U.LB(card, slot?.team ?? "Моя карьера", "h2 mid").style.marginTop = 14;
+                if (slot != null) { U.L(card, slot.league + " · " + slot.stage, "t-sm mid"); U.L(card, slot.date, "t-sm mid"); }
+                var load = U.E(card, "save-btn"); var ll = U.LB(load, "Загрузить", "t-big"); ll.style.color = Color.white;
+                U.Tap(load, () =>
                 {
                     if (App.I.C != null || App.I.Load()) App.I.Show(new HubScreen());
                     else { App.I.Toast("Сохранение не удалось открыть. Начните новую карьеру."); App.I.Show(new MenuScreen()); }
-                }, "btn-gold");
+                });
             }
-            U.Btn(col, "Новая карьера", () =>
+            else
             {
-                if (has) App.I.Modal(s =>
+                var e = U.E(c, "card center"); e.style.marginTop = 26; e.style.paddingTop = e.style.paddingBottom = 50;
+                U.L(e, "Сохранённых карьер пока нет", "h3"); U.L(e, "Нажмите «Новая игра», выберите лигу и клуб.", "t-sm wrap mid").style.marginTop = 8;
+            }
+            var links = U.E(c, "row"); links.style.justifyContent = Justify.Center; links.style.marginTop = 30;
+            var promo = U.Btn(links, "Промокод", () => App.I.Show(new ShopScreen(() => new MenuScreen(), "promo")), "btn-sm"); promo.style.marginRight = 14;
+            U.Btn(links, "Инвентарь", () => App.I.Show(new ShopScreen(() => new MenuScreen(), "inv")), "btn-sm");
+            U.L(c, "Версия 0.5", "t-xs mid").style.marginTop = 24;
+            U.Space(c, 220);
+
+            // «Новая игра» справа снизу
+            var ng = U.E(r, "pill-btn"); ng.style.position = Position.Absolute; ng.style.right = 36; ng.style.bottom = 50;
+            var nl = U.LB(ng, "Новая игра", "t-big"); nl.style.color = Color.white; nl.style.fontSize = 38;
+            U.Tap(ng, () =>
+            {
+                if (App.I.HasSave) App.I.Modal(s =>
                 {
                     U.L(s, "Начать заново?", "h2 gap-s");
                     U.L(s, "Текущая карьера будет удалена без возможности восстановления.", "t-sm wrap gap");
@@ -41,13 +75,40 @@ namespace ElitePitch.UI
                     U.Btn(s, "Отмена", () => App.I.CloseModal());
                 });
                 else App.I.Show(new LeaguePick());
-            }, has ? "" : "btn-gold");
-            var row2 = U.E(col, "row");
-            var shop = U.Btn(row2, "Магазин", () => App.I.Show(new ShopScreen(() => new MenuScreen())), "grow"); shop.style.marginRight = 18;
-            U.Btn(row2, "Промокод", () => App.I.Show(new ShopScreen(() => new MenuScreen(), "promo")), "grow");
-            U.Btn(col, "Настройки", Settings, "btn-ghost");
-            U.Space(col, 60);
-            U.L(col, "Версия 0.4", "t-xs mid");
+            });
+        }
+
+        static int Today => (int)(DateTime.UtcNow.AddHours(6) - new DateTime(2026, 1, 1)).TotalDays;
+
+        void DailyRewards(VisualElement c)
+        {
+            int last = PlayerPrefs.GetInt("ep_daily_day", -10), streak = PlayerPrefs.GetInt("ep_daily_streak", 0);
+            bool ready = Today > last; int next = Today == last + 1 || last < 0 ? streak % 4 : (Today > last + 1 ? 0 : streak % 4);
+            if (!ready) next = (streak - 1 + 4) % 4;
+            var h = U.E(c, "row"); U.LB(h, "Ежедневная награда", "h3 grow");
+            if (!ready) { var left = DateTime.UtcNow.AddHours(6).Date.AddDays(1) - DateTime.UtcNow.AddHours(6); U.L(h, $"следующая через {left.Hours} ч {left.Minutes} мин", "t-sm"); }
+            var row = U.E(c, "row"); row.style.marginTop = 10; row.style.marginLeft = -6; row.style.marginRight = -6;
+            for (int i = 0; i < 4; i++)
+            {
+                bool isNext = ready && i == next; bool done = ready ? i < next : i <= next;
+                var t = U.E(row, "reward" + (isNext ? " ready" : done ? " done" : ""));
+                var n = U.L(t, (i + 1).ToString(), "t-xs"); n.style.position = Position.Absolute; n.style.right = 14; n.style.top = 10;
+                var ico = U.E(t, "center"); ico.style.width = 70; ico.style.height = 70; ico.style.borderTopLeftRadius = ico.style.borderTopRightRadius = ico.style.borderBottomLeftRadius = ico.style.borderBottomRightRadius = 35;
+                ico.style.backgroundColor = Gfx.Hex(Daily[i].what.StartsWith("c") ? "#F5C542" : Daily[i].what == "bar" ? "#5BC08A" : "#E57373");
+                U.LB(t, Daily[i].title, "t-sm mid").style.marginTop = 12;
+                if (isNext) { U.L(t, "Забрать", "t-xs").style.color = Gfx.Hex(Gfx.Teal); int idx = i; U.Tap(t, () => Claim(idx)); }
+            }
+        }
+
+        void Claim(int i)
+        {
+            var A = App.I.Acc; var w = Daily[i].what;
+            if (w == "c30") A.coins += 30; else if (w == "c50") A.coins += 50; else if (w == "bar") A.bar++; else A.trust++;
+            int last = PlayerPrefs.GetInt("ep_daily_day", -10), streak = PlayerPrefs.GetInt("ep_daily_streak", 0);
+            streak = Today == last + 1 ? streak + 1 : 1;
+            PlayerPrefs.SetInt("ep_daily_day", Today); PlayerPrefs.SetInt("ep_daily_streak", streak);
+            App.I.SaveAcc(); App.I.Sfx.Cheer(); App.I.Toast($"Награда получена: {Daily[i].title}" + (w == "bar" || w == "trust" ? " (в инвентаре)" : ""));
+            App.I.Show(new MenuScreen());
         }
 
         public static void Settings()
