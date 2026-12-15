@@ -5,6 +5,9 @@ on:
     paths-ignore: ['unity/**', '.github/workflows/unity-check.yml']
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -31,3 +34,10 @@ jobs:
         with:
           name: ElitePitch-APK
           path: ElitePitch.apk
+      - name: Publish to «Releases» (постоянная ссылка на скачивание)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest ElitePitch.apk --title "Elite Pitch — последняя версия" --notes "APK собран автоматически из последней версии игры." --latest
