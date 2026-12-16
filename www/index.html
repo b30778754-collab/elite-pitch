@@ -1946,7 +1946,7 @@ function toMenu(){if(UI.view==='live'){ask('Выйти в меню?','Текущ
 
 /* ---------- Главное меню ---------- */
 function vMenu(){const tot=LEAGUES.reduce((s,l)=>s+l.teams.length,0);const a=slotsIdx().slice().sort((x,y)=>(y.updated||0)-(x.updated||0));const last=a[0];
-  const nNT=(typeof NTR!=='undefined'&&NTR.length)||200;const top=W0top();const acc=accGet();const nTr=Object.keys(acc.won).length;const inv=invGet(acc);const nInv=inv.bar+inv.trust+inv.leg.length;
+  const nNT=(typeof NTR!=='undefined'&&NTR.length)||200;const top=W0top();const acc=accGet();const nTr=Object.keys(acc.won).length;const inv=invGet(acc);const nInv=inv.bar+inv.trust+inv.ovr+inv.leg.length;
   const I={set:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M2.5 12h3M18.5 12h3M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>',
     dev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>',
     plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'};
@@ -3431,7 +3431,8 @@ const PS={finesse:['Удар на технику','<path d="M5 17c4-9 10-11 14-1
 function psIcon(k,sz=20){const d=PS[k];return`<span class="ps-ic" title="${d[0]}+" style="width:${sz}px;height:${sz}px"><svg viewBox="0 0 24 24" fill="#2a1d05" stroke="#2a1d05" stroke-linecap="round" stroke-linejoin="round">${d[1]}</svg></span>`;}
 const LEG_SPECIAL=[0,0,0].map((_,k)=>LEGENDS.length-3+k);
 function rollLegend(){if(Math.random()<.03)return pick(LEG_SPECIAL);return+wpick(LEGENDS.map((L,i)=>[i,L[4]?0:Math.pow(97-L[2],2.2)]));}
-const SHOP={pack:{name:'Пак звёзд',price:200,d:'Одна случайная легенда 2000–2014 годов: от Аршавина до Роналдо и Зидана. С шансом 3% — особая синяя карта Месси, Роналду или Неймара.'},
+const SHOP={ovr:{name:'+1 OVR',price:20,d:'Улучшает рейтинг одного игрока на 1. Выберите любого из своей команды — клуба или сборной.'},
+  pack:{name:'Пак звёзд',price:200,d:'Одна случайная легенда 2000–2014 годов: от Аршавина до Роналдо и Зидана. С шансом 3% — особая синяя карта Месси, Роналду или Неймара.'},
   trust:{name:'Доверие руководства',price:90,d:'+25% доверия в текущей карьере. Спасёт от увольнения после неудачной серии.'},
   bar:{name:'Энергетический батончик',price:60,d:'Восстанавливает всю энергию состава до 100%. Травмы не лечит.'},
   box:{name:'Бокс',price:300,d:'Открывает случайную команду со средним рейтингом 80 и выше: клуб или сборную. Может выпасть даже Реал или Франция.'}};
@@ -3440,13 +3441,13 @@ const BOX_POOL=[['Реал Мадрид',87],['Арсенал',86],['Манче�
  ['Айнтрахт Франкфурт',81],['Марсель',81],['Атлетик Бильбао',80],['Вильярреал',80],
  ['nt:Франция',86],['nt:Испания',86],['nt:Англия',86],['nt:Бразилия',86],['nt:Португалия',85],['nt:Германия',85],['nt:Аргентина',85],['nt:Нидерланды',84],['nt:Италия',84],['nt:Бельгия',82],
  ['nt:Хорватия',80],['nt:Турция',80],['nt:Швейцария',80],['nt:Норвегия',80],['nt:Уругвай',80],['nt:Марокко',80]];
-function invGet(a){a.inv=a.inv||{};a.inv.leg=a.inv.leg||[];a.inv.bar=a.inv.bar||0;a.inv.trust=a.inv.trust||0;return a.inv;}
+function invGet(a){a.inv=a.inv||{};a.inv.leg=a.inv.leg||[];a.inv.bar=a.inv.bar||0;a.inv.trust=a.inv.trust||0;a.inv.ovr=a.inv.ovr||0;return a.inv;}
 function legP(i){const L=LEGENDS[i];return{id:'lg'+i,name:L[0],pos:L[1],ovr:L[2],np:L[3],fs:hashN(L[0])+7,age:28};}
 function legCard(i,big){const p=legP(i),L=LEGENDS[i];if(L[4])return`<div class="fc-card fcblue ${big?'big':''}"><div class="fc-shine"></div><div class="fc-top"><div class="fc-ovr">${p.ovr}</div><div class="fc-pos">${POS_RU[p.pos]}</div></div>
   <img class="fc-face" src="${faceURL(p)}" alt=""><div class="fc-name">${esc(shortName(p.name))}</div><div class="fc-ps">${L[4].map(k=>psIcon(k,18)).join('')}</div></div>`;
   return`<div class="fc-card icon ${big?'big':''}"><div class="fc-shine"></div><div class="fc-top"><div class="fc-ovr">${p.ovr}</div><div class="fc-pos">${POS_RU[p.pos]}</div></div>
   <img class="fc-face" src="${faceURL(p)}" alt=""><div class="fc-name">${esc(shortName(p.name))}</div><div class="fc-lbl">ИКОНА</div></div>`;}
-function shopIcon(k){const I={pack:`<svg viewBox="0 0 64 64"><rect x="14" y="6" width="36" height="52" rx="5" fill="#1b1b1b" stroke="#E9B824" stroke-width="2.5"/><path d="M32 18l4.2 8.5 9.4 1.4-6.8 6.6 1.6 9.3L32 39.4l-8.4 4.4 1.6-9.3-6.8-6.6 9.4-1.4z" fill="#F2C230"/><path d="M14 50h36" stroke="#E9B824" stroke-width="2"/></svg>`,
+function shopIcon(k){const I={ovr:`<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="14" fill="#1F7A6C"/><path d="M32 14l13 15h-8v11h-10V29h-8z" fill="#fff"/><text x="32" y="55" font-family="Arial" font-weight="900" font-size="13" fill="#F5C542" text-anchor="middle">+1 OVR</text></svg>`,pack:`<svg viewBox="0 0 64 64"><rect x="14" y="6" width="36" height="52" rx="5" fill="#1b1b1b" stroke="#E9B824" stroke-width="2.5"/><path d="M32 18l4.2 8.5 9.4 1.4-6.8 6.6 1.6 9.3L32 39.4l-8.4 4.4 1.6-9.3-6.8-6.6 9.4-1.4z" fill="#F2C230"/><path d="M14 50h36" stroke="#E9B824" stroke-width="2"/></svg>`,
   trust:`<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="12" fill="#1E6A42"/><path d="M14 44l12-12 8 7 16-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M41 22h9v9" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   bar:`<svg viewBox="0 0 64 64"><g transform="rotate(-30 32 32)"><rect x="8" y="23" width="48" height="18" rx="4" fill="#6B3A1E"/><rect x="18" y="20" width="28" height="24" rx="2" fill="#C8322B"/><text x="32" y="36" font-family="Arial" font-weight="900" font-size="9" fill="#fff" text-anchor="middle">ENERGY</text></g><path d="M47 6l-5 10h6l-6 11" fill="none" stroke="#F2C230" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   box:`<svg viewBox="0 0 64 64"><path d="M8 22l24-12 24 12v24L32 58 8 46z" fill="#3B2A73"/><path d="M8 22l24 12 24-12M32 34v24" fill="none" stroke="#9C86FF" stroke-width="2"/><path d="M8 22l24-12 24 12-24 12z" fill="#5B45A8"/><text x="32" y="27" font-family="Arial" font-weight="900" font-size="12" fill="#F2C230" text-anchor="middle">?</text></svg>`};return I[k];}
@@ -3455,15 +3456,17 @@ function openShop(tab){UI.shopTab=tab||UI.shopTab||'shop';const a=accGet(),inv=i
   const cards=Object.entries(SHOP).map(([k,v])=>`<div class="shop-c k-${k}"><div class="shop-ic">${shopIcon(k)}</div><div class="shop-bd"><b>${v.name}</b><p>${v.d}</p>
     <button class="btn btn-primary" ${a.coins>=v.price||a.dev?'':'disabled'} onclick="shopBuy('${k}')">${coinIc(18)} ${v.price}</button></div></div>`).join('');
   const cnt={};inv.leg.forEach(i=>cnt[i]=(cnt[i]||0)+1);
-  const items=`<div class="inv-row">${shopIcon('bar')}<div><b>Батончики: ${inv.bar}</b><span>Вся энергия состава до 100%</span></div><button class="btn btn-sm btn-primary" ${inv.bar&&inG?'':'disabled'} onclick="useItem('bar')">Использовать</button></div>
+  const items=`<div class="inv-row">${shopIcon('ovr')}<div><b>+1 OVR: ${inv.ovr}</b><span>+1 к рейтингу игрока на выбор</span></div><button class="btn btn-sm btn-primary" ${inv.ovr&&inG?'':'disabled'} onclick="ovrPick()">Использовать</button></div>
+   <div class="inv-row">${shopIcon('bar')}<div><b>Батончики: ${inv.bar}</b><span>Вся энергия состава до 100%</span></div><button class="btn btn-sm btn-primary" ${inv.bar&&inG?'':'disabled'} onclick="useItem('bar')">Использовать</button></div>
    <div class="inv-row">${shopIcon('trust')}<div><b>Доверие: ${inv.trust}</b><span>+25% доверия руководства</span></div><button class="btn btn-sm btn-primary" ${inv.trust&&inG?'':'disabled'} onclick="useItem('trust')">Использовать</button></div>
    <h4 style="margin:16px 0 8px">Мои звёзды ${inv.leg.length?`(${inv.leg.length})`:''}</h4>${inv.leg.length?`<div class="leg-grid">${Object.keys(cnt).map(i=>`<div class="leg-it">${legCard(+i)}${cnt[i]>1?`<span class="leg-x">×${cnt[i]}</span>`:''}<button class="btn btn-sm btn-primary" ${inG&&!isNT()?'':'disabled'} onclick="useLegend(${i})">В команду</button></div>`).join('')}</div>`:'<div class="hint">Откройте пак звёзд — легенды появятся здесь.</div>'}
    ${inG?'':`<div class="hint" style="margin-top:12px">Предметы используются в карьере: откройте её и нажмите на значок магазина вверху.</div>`}${inG&&isNT()?'<div class="hint" style="margin-top:12px">Звёзд можно взять только в карьере за клуб.</div>':''}`;
   modal(`<div class="m-h shop-h"><div><div class="eyebrow" style="color:#7A5A00">${coinIc(14)} Монет: ${a.coins}${a.dev?' (разработчик: всё бесплатно)':''}</div><h2>Магазин</h2></div><button class="btn btn-ghost ct-x" onclick="closeModal()">✕</button></div>
-  <div class="shop-tabs"><button class="${UI.shopTab==='shop'?'on':''}" onclick="openShop('shop')">Товары</button><button class="${UI.shopTab==='inv'?'on':''}" onclick="openShop('inv')">Мои предметы ${inv.bar+inv.trust+inv.leg.length?`<i>${inv.bar+inv.trust+inv.leg.length}</i>`:''}</button></div>
+  <div class="shop-tabs"><button class="${UI.shopTab==='shop'?'on':''}" onclick="openShop('shop')">Товары</button><button class="${UI.shopTab==='inv'?'on':''}" onclick="openShop('inv')">Мои предметы ${inv.bar+inv.trust+inv.ovr+inv.leg.length?`<i>${inv.bar+inv.trust+inv.ovr+inv.leg.length}</i>`:''}</button></div>
   <div class="m-b">${UI.shopTab==='shop'?`<div class="shop-grid">${cards}</div>`:items}</div>`,true);}
 function shopPay(k){const a=accGet(),pr=SHOP[k].price;if(!a.dev){if(a.coins<pr){toast('Не хватает монет',1);return null;}a.coins-=pr;}return a;}
 function shopBuy(k){const a=shopPay(k);if(!a)return;const inv=invGet(a);
+  if(k==='ovr'){inv.ovr++;accPut(a);if(inCareer()){ovrPick();}else{toast('+1 OVR в ваших предметах. Используйте его в карьере');openShop('shop');}render2();return;}
   if(k==='bar'||k==='trust'){inv[k]++;accPut(a);if(inCareer()){toast(`${SHOP[k].name}: куплено. Можно использовать сразу`);openShop('inv');}else{toast(`${SHOP[k].name} в ваших предметах`);openShop('shop');}render2();return;}
   if(k==='pack'){const i=rollLegend();inv.leg.push(i);accPut(a);const L=LEGENDS[i];
     modal(`<div class="m-h pack-h"><div><div class="eyebrow" style="color:#F2C230">Пак звёзд 2000–2014</div><h2>${L[4]?'ОСОБАЯ КАРТА!':L[2]>=93?'Легендарная удача!':L[2]>=91?'Мировая звезда!':'Новая звезда!'}</h2></div></div>
@@ -3479,6 +3482,16 @@ function shopBuy(k){const a=shopPay(k);if(!a)return;const inv=invGet(a);
 function boxColor(n){const nm=n.replace('nt:','');if(n.startsWith('nt:'))return(typeof NAT_INFO!=='undefined'&&NAT_INFO[nm]&&NAT_INFO[nm].color)||'#3B2A73';
   for(const L of LEAGUES){const t=L.teams.find(x=>x[0]===nm);if(t)return t[3];}return'#3B2A73';}
 function render2(){if(UI.view==='menu')render();}
+function ovrPick(){if(!inCareer())return;const inv=invGet(accGet());const me=T(G.my);
+  const list=me.squad.map(P).filter(p=>p).sort((a,b)=>b.ovr-a.ovr);
+  modal(`<div class="m-h"><div><div class="eyebrow">${coinIc(14)} +1 OVR · осталось: ${inv.ovr}</div><h2>Кого улучшить?</h2></div><button class="btn btn-ghost ct-x" onclick="closeModal()">✕</button></div>
+  <div class="m-b"><div class="hint" style="margin-bottom:10px">${isNT()?'Игроки вашей сборной':'Игроки вашего клуба'}. Рейтинг вырастет навсегда.</div>
+  <table class="tbl"><tbody>${list.map(p=>`<tr><td>${pLink(p,30,POS_RU[p.pos]+', '+p.age+' лет')}</td><td class="num">${ovrB(p.ovr)}</td><td style="text-align:right;padding-right:10px;white-space:nowrap">${p.ovr>=99?'<span class="hint">максимум</span>':`<button class="btn btn-sm btn-primary" style="padding:0 10px;font-size:13px" ${inv.ovr?'':'disabled'} onclick="ovrUse(${p.id})">+1</button>`}</td></tr>`).join('')}</tbody></table></div>
+  <div class="m-f"><button class="btn" onclick="openShop('shop')">Купить ещё (${SHOP.ovr.price})</button><button class="btn btn-primary" onclick="closeModal()">Готово</button></div>`);}
+function ovrUse(id){if(!inCareer())return;const a=accGet(),inv=invGet(a);if(!inv.ovr){toast('Сначала купите +1 OVR в магазине',1);return;}const p=P(id);if(!p||p.team!==G.my||p.ovr>=99)return;
+  inv.ovr--;accPut(a);const old=p.ovr;p.ovr++;p.pot=Math.max(p.pot||0,p.ovr);if(!isNT())p.val=calcVal(p);
+  news(`${p.name} прибавил: рейтинг ${old} → ${p.ovr}`);save();toast(`${p.name}: ${old} → ${p.ovr}`);try{renderContent();}catch(e){}
+  if(inv.ovr)ovrPick();else closeModal();}
 function useItem(k){if(!inCareer())return;const a=accGet(),inv=invGet(a);if(!inv[k])return;inv[k]--;accPut(a);
   if(k==='bar'){for(const id of T(G.my).squad){const p=P(id);p.fit=100;}toast('Состав полон сил: энергия 100%');}
   else{const o=G.trust==null?100:G.trust;G.trust=clamp(o+25,0,100);toast(`Доверие руководства: ${o}% → ${G.trust}%`);news(`Руководство снова верит в тренера: доверие ${G.trust}%`);}
